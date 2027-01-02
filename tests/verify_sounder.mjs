@@ -153,6 +153,11 @@ function runStaticChecks() {
   assert.ok(paypalSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
   assert.ok(paypalSrc.includes('Dominant Hogs and Matriarchs must be two plans under one PayPal product.'));
   assert.ok(paypalSrc.includes('/v1/billing/plans/'));
+  assert.ok(paypalSrc.includes("shipping_preference: 'NO_SHIPPING'"));
+  assert.ok(paypalSrc.includes('has no readable monthly price'));
+  assert.ok(paypalSrc.includes("shipping_amount: { currency_code: 'USD', value: '0.00' }"));
+  assert.ok(paypalSrc.includes("payload.quantity = '1'"));
+  assert.ok(paypalSrc.includes("expectedPlanAmount"));
   assert.ok(razorSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
   assert.ok(paddleSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
   assert.ok(paddleSrc.includes('plan_change_pending'));
