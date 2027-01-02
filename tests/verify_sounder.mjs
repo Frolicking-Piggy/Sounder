@@ -148,6 +148,8 @@ function runStaticChecks() {
   assert.ok(paypalSrc.includes('application_context'));
   assert.ok(paypalSrc.includes('BILLING.SUBSCRIPTION.UPDATED'));
   assert.ok(paypalSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
+  assert.ok(paypalSrc.includes('Dominant Hogs and Matriarchs must be two plans under one PayPal product.'));
+  assert.ok(paypalSrc.includes('/v1/billing/plans/'));
   assert.ok(razorSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
   assert.ok(paddleSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
   assert.ok(paddleSrc.includes('plan_change_pending'));
