@@ -1246,7 +1246,11 @@
             return;
           }
         }
-        if (provider === 'razorpay' && res.subscriptionId && res.keyId && global.SounderRazorpay) {
+        if (provider === 'razorpay' && res.planChange && res.checkoutUrl) {
+          global.location.href = res.checkoutUrl;
+          return;
+        }
+        if (provider === 'razorpay' && !res.updated && res.subscriptionId && res.keyId && global.SounderRazorpay) {
           const opened = await global.SounderRazorpay.openCheckout({
             keyId: res.keyId,
             subscriptionId: res.subscriptionId
