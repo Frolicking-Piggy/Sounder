@@ -1197,9 +1197,19 @@
       const provider = String(document.getElementById('billing-provider')?.value || '').trim();
       return ['paypal', 'paddle', 'razorpay'].includes(provider) ? provider : '';
     }
+    function confirmedPaidSubscription() {
+      const tier = verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog';
+      if (tier !== 'dominant_hog' && tier !== 'matriarch') return null;
+      const payment = verifiedUserRecord?.payment || currentUser?.payment || null;
+      const provider = String(payment?.provider || '').trim();
+      const status = String(payment?.status || '').trim().toLowerCase();
+      const subscriptionId = String(payment?.subscriptionId || '').trim();
+      if (!subscriptionId || !['paypal', 'paddle', 'razorpay'].includes(provider)) return null;
+      if (!['active', 'authenticated'].includes(status)) return null;
+      return { provider, status, subscriptionId };
+    }
     function savedPaymentProvider() {
-      const saved = String(verifiedUserRecord?.payment?.provider || currentUser?.payment?.provider || '').trim();
-      return ['paypal', 'paddle', 'razorpay'].includes(saved) ? saved : '';
+      return confirmedPaidSubscription()?.provider || '';
     }
     async function beginCheckout(tier, action) {
       const verifiedTier = verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog';
@@ -1290,11 +1300,13 @@
       const choices = document.getElementById('subscription-manage-choices');
       const confirmBtn = document.getElementById('btn-confirm-subscription-change');
       const verifiedTier = verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog';
-      const provider = savedPaymentProvider() || 'none saved';
+      const provider = savedPaymentProvider();
       pendingManageChoice = null;
       if (confirmBtn) confirmBtn.disabled = true;
       if (planEl) {
-        planEl.textContent = `You are on ${tierDisplayName(verifiedTier)}. Payment method: ${provider}.`;
+        planEl.textContent = provider
+          ? `You are on ${tierDisplayName(verifiedTier)}. Payment method: ${provider}.`
+          : `You are on ${tierDisplayName(verifiedTier)}. No paid subscription is active.`;
       }
       if (choices) {
         const options = [];
