@@ -76,8 +76,16 @@
       const accounts = String(cfg?.workers?.accounts || '').replace(/\/+$/, '');
       analyticsEndpoint = String(cfg?.workers?.analytics || cfg?.analyticsEndpoint || '').replace(/\/+$/, '');
       if (accounts) {
-        const live = await fetch(accounts + '/listings').then(r => r.json());
-        listings = live.listings || [];
+        const cacheKey = 'sounder_public_listings_v1';
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+          if (cached && Date.now() - Number(cached.at || 0) < 60000 && Array.isArray(cached.listings)) listings = cached.listings;
+        } catch {}
+        if (!listings.length) {
+          const live = await fetch(accounts + '/listings').then(r => r.json());
+          listings = live.listings || [];
+          try { sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), listings })); } catch {}
+        }
         if (username) {
           const headers = { 'Content-Type': 'application/json' };
           try {

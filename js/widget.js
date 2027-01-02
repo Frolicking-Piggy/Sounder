@@ -336,12 +336,22 @@
       const cfg = cfgRes.ok ? await cfgRes.json() : {};
       const accountsUrl = String(cfg?.workers?.accounts || '').replace(/\/+$/, '');
       if (accountsUrl) {
-        const liveRes = await fetch(accountsUrl + '/listings', { cache: 'no-cache' });
-        if (liveRes.ok) {
-          const live = await liveRes.json();
-          for (const u of (live.listings || [])) {
-            if (u && u.handle) byHandle.set(String(u.handle).toLowerCase(), u);
+        const cacheKey = 'sounder_public_listings_v1';
+        let listings = null;
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+          if (cached && Date.now() - Number(cached.at || 0) < 60000 && Array.isArray(cached.listings)) listings = cached.listings;
+        } catch {}
+        if (!listings) {
+          const liveRes = await fetch(accountsUrl + '/listings');
+          if (liveRes.ok) {
+            const live = await liveRes.json();
+            listings = live.listings || [];
+            try { sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), listings })); } catch {}
           }
+        }
+        for (const u of (listings || [])) {
+          if (u && u.handle) byHandle.set(String(u.handle).toLowerCase(), u);
         }
       }
     } catch {}

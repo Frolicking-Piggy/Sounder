@@ -95,9 +95,18 @@
 
   async function loadLiveListings() {
     if (_liveListingsCache) return _liveListingsCache.map(u => structuredClone(u));
+    const cacheKey = 'sounder_public_listings_v1';
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+      if (cached && Date.now() - Number(cached.at || 0) < 60000 && Array.isArray(cached.listings)) {
+        _liveListingsCache = cached.listings;
+        return _liveListingsCache.map(u => structuredClone(u));
+      }
+    } catch {}
     try {
       const data = await workerFetch('accounts', '/listings', { method: 'GET' });
       _liveListingsCache = Array.isArray(data.listings) ? data.listings : [];
+      try { sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), listings: _liveListingsCache })); } catch {}
     } catch {
       _liveListingsCache = [];
     }
