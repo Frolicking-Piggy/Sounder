@@ -142,6 +142,9 @@ function runStaticChecks() {
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Switch to Dominant Hogs'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('id="btn-logout"'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('id="subscription-manage"'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Upgrade to Dominant Hogs'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Upgrade to Matriarchs'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('Choose an upgrade, a downgrade, or a cancellation.'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('openSubscriptionManage'));
   assert.ok(!fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes("btn-manage-subscription')?.addEventListener('click', (e) => {\n      e.preventDefault();\n      beginCheckout('subordinate_hog', 'cancel');"));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8').includes('function signOut'));

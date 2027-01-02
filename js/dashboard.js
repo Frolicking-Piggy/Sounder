@@ -627,7 +627,7 @@
     }
 
     if (noticeEl) {
-      noticeEl.innerHTML = '<strong>Membership changes stay in your account.</strong> Choose PayPal, Paddle, or Razorpay before checkout starts. The selected payment method is the one that opens. A downgrade uses that same payment method: Matriarchs to Dominant Hogs updates the subscription, and Subordinate Hog cancels it. Your pack rank changes only after the payment platform confirms the matching subscription request.';
+      noticeEl.innerHTML = '<strong>Membership changes stay in your account.</strong> Choose PayPal, Paddle, or Razorpay before a first upgrade starts. The selected payment method is the one that opens. A paid account upgrades, downgrades, or cancels with that same payment method. Dominant Hogs to Matriarchs updates the subscription, Matriarchs to Dominant Hogs updates it, and Subordinate Hog cancels it. Your pack rank changes only after the payment platform confirms the matching subscription request.';
     }
     const founderBox = document.getElementById('founder-tier-switch');
     if (founderBox) founderBox.hidden = !currentUser.founder;
@@ -1284,16 +1284,11 @@
     }
     document.getElementById('btn-checkout-dominant')?.addEventListener('click', (e) => {
       e.preventDefault();
-      const verifiedRank = tierRank(verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog');
-      if (verifiedRank > 2) {
-        openSubscriptionManage();
-        return;
-      }
-      beginCheckout('dominant_hog', 'subscribe');
+      openSubscriptionManage();
     });
     document.getElementById('btn-checkout-matriarch')?.addEventListener('click', (e) => {
       e.preventDefault();
-      beginCheckout('matriarch', 'subscribe');
+      openSubscriptionManage();
     });
     let pendingManageChoice = null;
     function openSubscriptionManage() {
@@ -1315,11 +1310,14 @@
       }
       if (choices) {
         const options = [];
-        if (tierRank(verifiedTier) > 2) options.push(['dominant_hog', 'Downgrade to Dominant Hogs']);
-        if (tierRank(verifiedTier) > 1) options.push(['subordinate_hog', 'Cancel and switch to Subordinate Hog']);
+        const rank = tierRank(verifiedTier);
+        if (rank < 2) options.push(['dominant_hog', 'Upgrade to Dominant Hogs']);
+        if (rank < 3) options.push(['matriarch', 'Upgrade to Matriarchs']);
+        if (rank > 2) options.push(['dominant_hog', 'Downgrade to Dominant Hogs']);
+        if (rank > 1) options.push(['subordinate_hog', 'Cancel and switch to Subordinate Hog']);
         choices.innerHTML = options.length
           ? options.map(([tier, label]) => `<button type="button" class="btn btn-ghost" data-manage-tier="${tier}" aria-pressed="false">${label}</button>`).join('')
-          : '<p class="form-help">This account has no paid subscription to change.</p>';
+          : '<p class="form-help">This account has no membership change to make.</p>';
         choices.querySelectorAll('[data-manage-tier]').forEach(btn => {
           btn.addEventListener('click', () => {
             pendingManageChoice = btn.getAttribute('data-manage-tier');
@@ -1352,10 +1350,13 @@
     });
     document.getElementById('btn-confirm-subscription-change')?.addEventListener('click', () => {
       if (!pendingManageChoice) {
-        showToast('Choose a downgrade or a cancellation before confirming.', 'warn', 'billing');
+        showToast('Choose an upgrade, a downgrade, or a cancellation before confirming.', 'warn', 'billing');
         return;
       }
-      beginCheckout(pendingManageChoice, pendingManageChoice === 'subordinate_hog' ? 'cancel' : 'downgrade');
+      const currentRank = tierRank(verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog');
+      const targetRank = tierRank(pendingManageChoice);
+      const action = targetRank > currentRank ? 'subscribe' : (pendingManageChoice === 'subordinate_hog' ? 'cancel' : 'downgrade');
+      beginCheckout(pendingManageChoice, action);
     });
     document.getElementById('btn-downgrade-free')?.addEventListener('click', () => {
       openSubscriptionManage();
