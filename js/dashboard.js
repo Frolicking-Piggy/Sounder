@@ -1270,6 +1270,10 @@
           global.location.href = res.checkoutUrl;
           return;
         }
+        if (res.unchanged) {
+          showToast('The payment method did not confirm a membership change.', 'error', 'billing');
+          return;
+        }
         currentUser = await Store.getCurrentUser();
         verifiedUserRecord = currentUser;
         syncAllViews();
@@ -1413,7 +1417,11 @@
       }
       showToast(provider === 'paypal'
         ? 'PayPal has not confirmed the new plan yet. The current membership stays until PayPal confirms it.'
-        : 'The payment is complete, and the membership is still updating.', 'warn', 'billing');
+        : provider === 'razorpay'
+          ? 'Razorpay has not confirmed the new plan yet. The current membership stays until Razorpay confirms it.'
+          : provider === 'paddle'
+            ? 'Paddle has not confirmed the new plan yet. The current membership stays until Paddle confirms it.'
+            : 'The payment is complete, and the membership is still updating.', 'warn', 'billing');
     }
     global.addEventListener('sounder:paddle-checkout', (event) => {
       if (event.detail?.name === 'checkout.completed') {

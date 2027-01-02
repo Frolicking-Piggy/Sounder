@@ -148,6 +148,11 @@ function runStaticChecks() {
   assert.ok(paypalSrc.includes('application_context'));
   assert.ok(paypalSrc.includes('BILLING.SUBSCRIPTION.UPDATED'));
   assert.ok(paypalSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
+  assert.ok(razorSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
+  assert.ok(paddleSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
+  assert.ok(paddleSrc.includes('plan_change_pending'));
+  assert.ok(!paddleSrc.includes("tierForPrice(env, priceId) || 'dominant_hog'"));
+  assert.ok(!paddleSrc.includes("pending?.tier || 'dominant_hog'"));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('id="btn-confirm-subscription-change" hidden disabled'));
   assert.ok(dashSrc.includes("confirmBtn.hidden = true"));
   assert.ok(dashSrc.includes("other.classList.toggle('is-selected', selected)"));
