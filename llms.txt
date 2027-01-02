@@ -1,0 +1,25 @@
+# Sounder — Woodland Wild Boar Cross-Promotion Pack for Small Businesses & Creators
+
+> Sounder is a friendly cross-promotion banner pack for small businesses, creators, and independent shops. Add one short line to Wix, Squarespace, WordPress, Shopify, Webflow, or any website to display a calm, auto-rotating partner banner in the business categories you choose — while your business rotates across partner websites in return.
+
+## Key Features
+- **Automatic Weighted Rotation**: The banner automatically cycles through partner businesses every few seconds (configurable via `data-rotate-interval`), avoiding back-to-back repeats and pausing whenever a visitor hovers, focuses, or opens the product showcase.
+- **Category Targeting**: Pick specific business categories (Developer Tools, Business & Productivity, Design & Creative, Marketing & Growth, or Payments & Finance) or show All Categories. Your banner snippet updates automatically with `data-categories="..."` to rotate matching partner businesses across all pack members.
+- **Non-Overlapping Top Placement**: Top banners occupy real space cleanly above the website navigation bar so menus, logos, and buttons are never covered on desktop or mobile.
+- **Multiple Websites per Account**: Manage multiple websites or shops from one account, each with its own categories, products, and banner styling.
+
+## Three Wild Boar Tiers
+- **Subordinate Hog** (free, `1×` share): Slim ~36px warm ivory linen strip. New accounts start here and must keep the Sounder banner on their website or mobile app.
+- **Dominant Hogs** (`$6.50` / month, `2×` share): Medium ~48px Deep Forest Pine banner with Terracotta CTA, special offer pill, hover showcase, and banner activity charts.
+- **Matriarchs** (`$8` / month, `3×` share): Largest ~64px Espresso-Walnut & Brass spotlight banner with crown emblem, italic editorial headlines, up to 4 Products & Services, Self-Sold Sponsor Plate, and banner activity charts.
+
+## Public Pages
+- [Home & 3-Tier Live Preview](https://frolicking-piggy.github.io/Sounder/)
+- [Pack Directory](https://frolicking-piggy.github.io/Sounder/directory.html)
+- [Wild Boar Tiers](https://frolicking-piggy.github.io/Sounder/pricing.html)
+- [Live Website Demo](https://frolicking-piggy.github.io/Sounder/demo-host.html)
+- [Easy Setup Guide (Wix, Squarespace, WordPress, Shopify, Webflow)](https://frolicking-piggy.github.io/Sounder/docs.html)
+- [About Sounder](https://frolicking-piggy.github.io/Sounder/about.html)
+- [Privacy Policy](https://frolicking-piggy.github.io/Sounder/privacy.html)
+- [Pack Guidelines & Terms](https://frolicking-piggy.github.io/Sounder/terms.html)
+- [Contact](https://frolicking-piggy.github.io/Sounder/contact.html)

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "handle": "mudpie-ai",
+  "name": "Mateo Sol",
+  "role": "Cartoon Game Artist",
+  "avatar": "party.svg",
+  "tier": "subordinate_hog",
+  "createdAt": "2026-12-09T20:45:00Z",
+  "companies": [
+    {
+      "id": "co_mudpie_sprites",
+      "slug": "mudpie-sprites",
+      "name": "Mudpie Sprites",
+      "url": "https://mudpiesprites.demo",
+      "logo": "party.svg",
+      "category": "Design & Creative",
+      "status": "active",
+      "tagline": "Playful animated cartoon sticker & sprite sheet studio for indie creators.",
+      "taglines": [
+        "Playful animated cartoon sticker & sprite sheet studio for indie creators."
+      ],
+      "perk": "",
+      "ctaLabel": "Visit",
+      "badgeText": "",
+      "offerings": [
+        {
+          "title": "Woodland Critter Stickers",
+          "subtitle": "60 expressive animated characters",
+          "price": "$16 once",
+          "url": "https://mudpiesprites.demo/critters",
+          "tag": "Product"
+        },
+        {
+          "title": "Custom Icon Commission",
+          "subtitle": "Hand-drawn mascot avatar set",
+          "price": "$85 once",
+          "url": "https://mudpiesprites.demo/custom",
+          "tag": "Service"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "dark",
+        "accentColor": "#2EC4B6",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "nunito",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    },
+    {
+      "id": "co_mudpie_pay",
+      "slug": "mudpie-checkout",
+      "name": "Mudpie Tips",
+      "url": "https://mudpietips.demo",
+      "logo": "coins.svg",
+      "category": "Payments & Finance",
+      "status": "active",
+      "tagline": "Cute virtual tip jars & digital art checkout links with zero monthly fees.",
+      "taglines": [
+        "Cute virtual tip jars & digital art checkout links with zero monthly fees."
+      ],
+      "perk": "",
+      "ctaLabel": "Visit",
+      "badgeText": "",
+      "offerings": [
+        {
+          "title": "Creator Tip Jar Link",
+          "subtitle": "Accept coffee tips in 30 seconds",
+          "price": "Free",
+          "url": "https://mudpietips.demo/jar",
+          "tag": "Product"
+        },
+        {
+          "title": "Digital Download Shop",
+          "subtitle": "Sell prints, guides & art packs",
+          "price": "$10/mo",
+          "url": "https://mudpietips.demo/shop",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#FFB703",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "nunito",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

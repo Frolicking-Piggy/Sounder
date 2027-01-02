@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "handle": "demo-pack-host",
+  "name": "Demo Pack Host",
+  "role": "Testing listing",
+  "testing": true,
+  "avatar": "boar.svg",
+  "tier": "matriarch",
+  "createdAt": "2026-10-14T09:30:00Z",
+  "companies": [
+    {
+      "id": "co_pinecone_mail",
+      "slug": "pinecone-mail",
+      "name": "Pinecone Mail",
+      "url": "https://pineconemail.demo",
+      "logo": "rocket.svg",
+      "category": "Developer Tools",
+      "status": "active",
+      "tagline": "Fast, reliable customer emails that land right in the inbox every time.",
+      "taglines": [
+        "Fast, reliable customer emails that land right in the inbox every time.",
+        "Send 50,000 app & receipt emails/mo free with 3-minute setup.",
+        "Built for growing small teams with instant delivery health alerts."
+      ],
+      "perk": "3 months free \u00b7 SOUNDER",
+      "ctaLabel": "Try Pinecone",
+      "badgeText": "PACK LEADER",
+      "offerings": [
+        {
+          "title": "Instant Email Delivery",
+          "subtitle": "Fast worldwide inbox delivery",
+          "price": "Free up to 50k/mo",
+          "url": "https://pineconemail.demo/relay",
+          "tag": "Product"
+        },
+        {
+          "title": "Email Template Pack",
+          "subtitle": "40 ready-to-send colorful layouts",
+          "price": "$15/mo",
+          "url": "https://pineconemail.demo/templates",
+          "tag": "Product"
+        },
+        {
+          "title": "Inbox Health Checkup",
+          "subtitle": "1-on-1 setup & deliverability review",
+          "price": "$149 once",
+          "url": "https://pineconemail.demo/audit",
+          "tag": "Service"
+        },
+        {
+          "title": "Delivery History Log",
+          "subtitle": "30-day searchable send tracker",
+          "price": "Included",
+          "url": "https://pineconemail.demo/history",
+          "tag": "Feature"
+        }
+      ],
+      "adSlot": {
+        "mode": "sponsor",
+        "sponsorName": "Timber Cloud",
+        "headline": "Friendly, fast website hosting with transparent pricing \u2014 get $50 credit.",
+        "ctaLabel": "Claim $50",
+        "url": "https://timbercloud.demo/?ref=sounder",
+        "rate": "$149/mo",
+        "bookingUrl": "https://pineconemail.demo/sponsor"
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "woodland",
+        "accentColor": "#FF5A5F",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [
+          "/checkout*",
+          "/admin*"
+        ],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "Pinecone Mail just launched 15 new welcome email templates \u2014 try them free!",
+        "sponsorBarUrl": "https://pineconemail.demo/sponsor"
+      }
+    },
+    {
+      "id": "co_acorn_ledger",
+      "slug": "acorn-ledger",
+      "name": "Acorn Ledger",
+      "url": "https://acornledger.demo",
+      "logo": "coins.svg",
+      "category": "Payments & Finance",
+      "status": "active",
+      "tagline": "Calm, plain-English bookkeeping & tax jars built for solo business owners.",
+      "taglines": [
+        "Calm, plain-English bookkeeping & tax jars built for solo business owners.",
+        "Automatically sort Stripe, Wise & bank payouts into clean monthly buckets.",
+        "Know your real business profit & runway in 10 seconds flat."
+      ],
+      "perk": "First quarter free",
+      "ctaLabel": "Open Ledger",
+      "badgeText": "FOUNDER PICK",
+      "offerings": [
+        {
+          "title": "Automatic Payout Sync",
+          "subtitle": "Stripe, Wise & bank connections",
+          "price": "$12/mo",
+          "url": "https://acornledger.demo/sync",
+          "tag": "Product"
+        },
+        {
+          "title": "Tax Jar Planner",
+          "subtitle": "Real-time quarterly savings goals",
+          "price": "Included",
+          "url": "https://acornledger.demo/tax",
+          "tag": "Product"
+        },
+        {
+          "title": "Multi-Business View",
+          "subtitle": "Track up to 10 shops or products",
+          "price": "$24/mo",
+          "url": "https://acornledger.demo/multi",
+          "tag": "Product"
+        },
+        {
+          "title": "Year-End Bookkeeper Pack",
+          "subtitle": "One-click accountant bundle",
+          "price": "$49 once",
+          "url": "https://acornledger.demo/cpa",
+          "tag": "Service"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "Reach 18,000+ small business founders inside our Matriarch showcase drawer.",
+        "ctaLabel": "Book This Spot",
+        "url": "https://acornledger.demo/advertise",
+        "rate": "$120/mo",
+        "bookingUrl": "https://acornledger.demo/advertise"
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#1F7A4C",
+        "bgColor": "#FFFDF5",
+        "fontStyle": "fredoka",
+        "selectedCategories": [
+          "Payments & Finance",
+          "Business & Productivity"
+        ],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [
+          "/billing/*"
+        ],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": "https://acornledger.demo/advertise"
+      }
+    },
+    {
+      "id": "co_bristle_guides",
+      "slug": "bristle-guides",
+      "name": "Bristle Guides",
+      "url": "https://bristleguides.demo",
+      "logo": "sparkles.svg",
+      "category": "Business & Productivity",
+      "status": "active",
+      "tagline": "Turn simple notes into searchable customer help centers in minutes.",
+      "taglines": [
+        "Turn simple notes into searchable customer help centers in minutes.",
+        "Clean, friendly FAQ hubs that cut support tickets in half.",
+        "Publish customer guides & onboarding checklists with zero coding."
+      ],
+      "perk": "Free for solo creators",
+      "ctaLabel": "Build Help Hub",
+      "badgeText": "HELP HERO",
+      "offerings": [
+        {
+          "title": "Instant Help Center",
+          "subtitle": "Publish guides from plain notes",
+          "price": "Free",
+          "url": "https://bristleguides.demo/hub",
+          "tag": "Product"
+        },
+        {
+          "title": "Smart Search Widget",
+          "subtitle": "Answers right inside your website",
+          "price": "$10/mo",
+          "url": "https://bristleguides.demo/search",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "Sponsor Bristle Guides & reach customer-focused small businesses.",
+        "ctaLabel": "Sponsor ($75/mo)",
+        "url": "https://bristleguides.demo/sponsor",
+        "rate": "$75/mo",
+        "bookingUrl": "https://bristleguides.demo/sponsor"
+      },
+      "bannerConfig": {
+        "position": "bottom",
+        "theme": "auto",
+        "accentColor": "#2EC4B6",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "nunito",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": "https://bristleguides.demo/sponsor"
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

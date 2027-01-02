@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "handle": "acorn-ops",
+  "name": "Samira Chen",
+  "role": "Automation Founder",
+  "avatar": "acorn.svg",
+  "tier": "dominant_hog",
+  "createdAt": "2026-11-08T16:40:00Z",
+  "companies": [
+    {
+      "id": "co_acorn_cron",
+      "slug": "acorn-cron",
+      "name": "Acorn Cron",
+      "url": "https://acorncron.demo",
+      "logo": "acorn.svg",
+      "category": "Developer Tools",
+      "status": "active",
+      "tagline": "Automated task monitors & scheduled reminders that never silently miss a beat.",
+      "taglines": [
+        "Automated task monitors & scheduled reminders that never silently miss a beat."
+      ],
+      "perk": "10 monitors free",
+      "ctaLabel": "Monitor Tasks",
+      "badgeText": "DOMINANT HOG",
+      "offerings": [
+        {
+          "title": "Backup Watchdog",
+          "subtitle": "Alert if a nightly backup slips",
+          "price": "Free tier",
+          "url": "https://acorncron.demo/heartbeat",
+          "tag": "Product"
+        },
+        {
+          "title": "Task Scheduler",
+          "subtitle": "Reliable recurring web triggers",
+          "price": "$10/mo",
+          "url": "https://acorncron.demo/scheduler",
+          "tag": "Product"
+        },
+        {
+          "title": "Team Chat Alerts",
+          "subtitle": "Acknowledge & snooze from chat",
+          "price": "$14/mo",
+          "url": "https://acorncron.demo/slack",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#1F7A4C",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    },
+    {
+      "id": "co_acorn_boost",
+      "slug": "acorn-boost",
+      "name": "Acorn Boost",
+      "url": "https://acornboost.demo",
+      "logo": "megaphone.svg",
+      "category": "Marketing & Growth",
+      "status": "active",
+      "tagline": "Simple referral rewards & newsletter shoutout swaps for growing creators.",
+      "taglines": [
+        "Simple referral rewards & newsletter shoutout swaps for growing creators."
+      ],
+      "perk": "Free 500 referrals",
+      "ctaLabel": "Grow Referrals",
+      "badgeText": "DOMINANT HOG",
+      "offerings": [
+        {
+          "title": "Referral Link Kit",
+          "subtitle": "Reward fans for sharing your site",
+          "price": "$12/mo",
+          "url": "https://acornboost.demo/referrals",
+          "tag": "Product"
+        },
+        {
+          "title": "Newsletter Swaps",
+          "subtitle": "Match with similar creator lists",
+          "price": "Included",
+          "url": "https://acornboost.demo/swaps",
+          "tag": "Feature"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#1F7A4C",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [
+          "Marketing & Growth"
+        ],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

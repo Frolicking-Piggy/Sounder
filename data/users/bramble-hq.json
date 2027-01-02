@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "handle": "bramble-hq",
+  "name": "Jonas Lind",
+  "role": "No-Code Builder",
+  "avatar": "mushroom.svg",
+  "tier": "dominant_hog",
+  "createdAt": "2026-11-15T08:20:00Z",
+  "companies": [
+    {
+      "id": "co_bramble_forms",
+      "slug": "bramble-forms",
+      "name": "Bramble Forms",
+      "url": "https://brambleforms.demo",
+      "logo": "mushroom.svg",
+      "category": "Marketing & Growth",
+      "status": "active",
+      "tagline": "Playful conversational forms & waitlists that double website signups.",
+      "taglines": [
+        "Playful conversational forms & waitlists that double website signups."
+      ],
+      "perk": "25% off lifetime",
+      "ctaLabel": "Build Forms",
+      "badgeText": "DOMINANT HOG",
+      "offerings": [
+        {
+          "title": "Waitlist Builder",
+          "subtitle": "Built-in friend invite links",
+          "price": "$11/mo",
+          "url": "https://brambleforms.demo/waitlist",
+          "tag": "Product"
+        },
+        {
+          "title": "No-Code Contact Form",
+          "subtitle": "Works on Wix, Squarespace & more",
+          "price": "Free tier",
+          "url": "https://brambleforms.demo/contact",
+          "tag": "Product"
+        },
+        {
+          "title": "Feedback Popups",
+          "subtitle": "One-line visitor poll widget",
+          "price": "$15/mo",
+          "url": "https://brambleforms.demo/popovers",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#7A3E1D",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

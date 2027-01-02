@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "handle": "snout-dev",
+  "name": "Dev Patel",
+  "role": "Web Tool Maker",
+  "avatar": "paws.svg",
+  "tier": "subordinate_hog",
+  "createdAt": "2026-11-22T12:10:00Z",
+  "companies": [
+    {
+      "id": "co_snout_tidy",
+      "slug": "snout-tidy",
+      "name": "Snout Tidy",
+      "url": "https://snouttidy.demo",
+      "logo": "paws.svg",
+      "category": "Developer Tools",
+      "status": "active",
+      "tagline": "Instant text cleanup, table formatter & quick diff helper right in your browser.",
+      "taglines": [
+        "Instant text cleanup, table formatter & quick diff helper right in your browser."
+      ],
+      "perk": "",
+      "ctaLabel": "Visit",
+      "badgeText": "",
+      "offerings": [
+        {
+          "title": "One-Click Text Cleaner",
+          "subtitle": "Fix spacing, quotes & messy copy-paste",
+          "price": "Free",
+          "url": "https://snouttidy.demo/cleaner",
+          "tag": "Product"
+        },
+        {
+          "title": "Spreadsheet Column Tidy",
+          "subtitle": "Clean CSV lists right in your browser",
+          "price": "$12 once",
+          "url": "https://snouttidy.demo/tables",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "auto",
+        "accentColor": "#1F7A4C",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "nunito",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

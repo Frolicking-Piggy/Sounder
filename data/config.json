@@ -1,0 +1,116 @@
+{
+  "site": {
+    "name": "Sounder",
+    "tagline": "The wild boar cross-promotion pack helping small businesses and creators grow together.",
+    "publicBaseUrl": "https://frolicking-piggy.github.io/Sounder/",
+    "repositoryUrl": "https://github.com/Frolicking-Piggy/Sounder"
+  },
+  "workers": {
+    "accounts": "https://sounder-accounts.frolickingpiggy.workers.dev",
+    "paypal": "https://sounder-paypal.frolickingpiggy.workers.dev",
+    "razorpay": "https://sounder-razorpay.frolickingpiggy.workers.dev",
+    "paddle": "https://sounder-paddle.frolickingpiggy.workers.dev",
+    "analytics": "https://sounder-analytics.frolickingpiggy.workers.dev"
+  },
+  "prices": {
+    "dominantUsd": 6.5,
+    "matriarchUsd": 8
+  },
+  "paddle": {
+    "environment": "sandbox",
+    "clientToken": "test_528916f7b6b4dbcccfea5dc47f3",
+    "priceDominant": "pri_01mb8dzcbk4ag42088hxy7kxpa",
+    "priceMatriarch": "pri_01mb8e938g7c1es2xc4t2nm68n"
+  },
+  "tierWeights": {
+    "subordinate_hog": 1,
+    "dominant_hog": 2,
+    "matriarch": 3
+  },
+  "defaultRotateIntervalSec": 7,
+  "analyticsEndpoint": "https://sounder-analytics.frolickingpiggy.workers.dev",
+  "statsSummaryUrl": "./data/stats/summary.json",
+  "tiers": {
+    "subordinate_hog": {
+      "id": "subordinate_hog",
+      "name": "Subordinate Hog",
+      "shortName": "Subordinate Hog",
+      "ribbon": "1× SHARE · SLIM STRIP",
+      "weight": 1,
+      "bannerHeightPx": 36,
+      "maxOfferings": 0,
+      "hasDrawer": false,
+      "hasAdSlot": false,
+      "hasAbTaglines": false,
+      "accentColor": "#1B4332",
+      "badgeIcon": "boar.svg",
+      "summary": "A neat, slim ivory linen banner strip for small businesses and creators joining the Sounder pack.",
+      "features": [
+        "1× rotation share across partner websites",
+        "Slim, lightweight top or bottom banner strip",
+        "Your business emblem, name, headline & link button",
+        "Light, dark, or automatic theme matching",
+        "Manage multiple websites under one account"
+      ]
+    },
+    "dominant_hog": {
+      "id": "dominant_hog",
+      "name": "Dominant Hogs",
+      "shortName": "Dominant Hogs",
+      "ribbon": "2× SHARE · FOREST PINE BANNER",
+      "weight": 2,
+      "bannerHeightPx": 48,
+      "maxOfferings": 3,
+      "hasDrawer": true,
+      "hasAdSlot": false,
+      "hasAbTaglines": false,
+      "accentColor": "#C4553A",
+      "badgeIcon": "trophy.svg",
+      "summary": "A rich Deep Forest Pine medium banner with 2× rotation share, a special offer badge, custom button label, and a hover showcase for up to 3 products or services.",
+      "features": [
+        "2× rotation share across the pack",
+        "Medium Deep Forest Pine banner with Terracotta CTA",
+        "Special offer badge & custom call-to-action button",
+        "Category targeting & manual next/previous arrows",
+        "Hover/tap Products & Services drawer (up to 3 items)"
+      ]
+    },
+    "matriarch": {
+      "id": "matriarch",
+      "name": "Matriarchs",
+      "shortName": "Matriarchs",
+      "ribbon": "3× SHARE · BRASS SPOTLIGHT",
+      "weight": 3,
+      "bannerHeightPx": 64,
+      "maxOfferings": 4,
+      "hasDrawer": true,
+      "hasAdSlot": true,
+      "hasAbTaglines": true,
+      "accentColor": "#C5933B",
+      "badgeIcon": "crown.svg",
+      "summary": "Our largest Espresso-Walnut & Brass spotlight banner with 3× visibility, crown emblem, rotating headlines, 4 product cards, and your own self-sold sponsor ad spot where you keep 100%.",
+      "features": [
+        "3× highest rotation share across the pack",
+        "Largest Espresso & Brass-framed spotlight banner with crown emblem",
+        "Hover/tap Showcase Drawer for up to 4 Products & Services",
+        "Your own Sponsor Ad Spot or 'Advertise Here' plate (keep 100%)",
+        "Rotate up to 3 headlines, share announcements & hide on checkout pages"
+      ]
+    }
+  },
+  "categories": [
+    "Developer Tools",
+    "Business & Productivity",
+    "Design & Creative",
+    "Marketing & Growth",
+    "Payments & Finance",
+    "Shops & Retail",
+    "Food & Drink",
+    "Health & Wellness",
+    "Education & Courses",
+    "Home & Local Services",
+    "Art, Music & Writing",
+    "Photography & Video",
+    "Games & Apps"
+  ]
+}

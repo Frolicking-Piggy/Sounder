@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "description": "Manifest of per-user static files loaded by Sounder.",
+  "users": [
+    "founder.json",
+    "moss-studio.json",
+    "tusker-labs.json",
+    "acorn-ops.json",
+    "bramble-hq.json",
+    "snout-dev.json",
+    "fern-craft.json",
+    "mudpie-ai.json"
+  ]
+}

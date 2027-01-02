@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Website Demo — Try Sounder’s Auto-Rotating Banner</title>
+  <meta name="description" content="Try Sounder’s live auto-rotating cross-promotion banner on a sample website. Pick business categories, adjust rotation speed, switch themes, and test all 3 Wild Boar tiers." />
+  <link rel="canonical" href="https://frolicking-piggy.github.io/Sounder/demo-host.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg" />
+
+  <meta property="og:site_name" content="Sounder" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sounder Live Website Demo" />
+  <meta property="og:description" content="Test Sounder’s auto-rotating partner banner with category targeting right above a sample website header." />
+  <meta property="og:url" content="https://frolicking-piggy.github.io/Sounder/demo-host.html" />
+  <meta property="og:image" content="https://frolicking-piggy.github.io/Sounder/assets/img/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sounder Live Website Demo" />
+  <meta name="twitter:description" content="Pick categories, switch banner styles, and watch partner businesses rotate live." />
+  <meta name="twitter:image" content="https://frolicking-piggy.github.io/Sounder/assets/img/og-card.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://frolicking-piggy.github.io/Sounder/" },
+          { "@type": "ListItem", "position": 2, "name": "Live Website Demo", "item": "https://frolicking-piggy.github.io/Sounder/demo-host.html" }
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "name": "Sounder Live Website Demo",
+        "url": "https://frolicking-piggy.github.io/Sounder/demo-host.html",
+        "description": "Interactive sample website showing Sounder’s auto-rotating partner banner and category targeting."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-logo" href="./index.html">
+        <span class="brand-badge"><img src="./assets/img/boar.svg" alt="Sounder Boar" width="24" height="24" /></span>
+        <span class="brand-wordmark"><span>Sounder</span><span class="brand-byline">by the Frolicking Piggy Team</span></span>
+        <span class="brand-tag">LIVE DEMO</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./directory.html">Directory</a></li>
+          <li><a href="./pricing.html">Boar Tiers</a></li>
+          <li><a class="active" href="./demo-host.html">Live Demo</a></li>
+          <li><a href="./docs.html">Setup Guide</a></li>
+          <li><a href="./about.html">About</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions" id="nav-auth-slot">
+        <a class="btn btn-sm btn-ghost" href="./login.html">Log In</a>
+        <a class="btn btn-sm btn-primary" href="./register.html">Join Free</a>
+      </div>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menu ☰</button>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="./index.html">Home</a>
+      <a href="./directory.html">Pack Directory</a>
+      <a href="./pricing.html">Wild Boar Tiers</a>
+      <a class="active" href="./demo-host.html">Live Website Demo</a>
+      <a href="./docs.html">Easy Setup Guide</a>
+      <a href="./about.html">About Sounder</a>
+      <div class="drawer-cta" id="mobile-auth-slot">
+        <a class="btn btn-ghost" href="./login.html">Log In</a>
+        <a class="btn btn-primary" href="./register.html">Join Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header" style="margin-bottom:28px;">
+        <span class="kicker ribbon-coral">LIVE AUTO-ROTATING BANNER ABOVE</span>
+        <h1 style="margin-top:12px;">See Sounder live on a <em>sample</em> website.</h1>
+        <p>
+          Notice how the Sounder banner sits cleanly <strong>above</strong> the masthead navigation bar so nothing is ever covered — and rotates through partner businesses every few seconds (pausing automatically while you hover or browse).
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="comic-card comic-card-gold">
+          <h2>Customize this live demo banner</h2>
+          <p class="form-help" style="margin-bottom:12px;">Pick categories, change rotation speed, or switch styles to test how Sounder looks on your own website.</p>
+
+          <div class="form-field">
+            <label>Filter by Business Categories (pulls matching partners across all pack members)</label>
+            <div class="category-chip-grid" id="demo-category-chips" role="group" aria-label="Demo banner categories"></div>
+            <p class="form-help" id="demo-cat-summary" style="margin:2px 0 0;color:var(--pine);font-weight:600;"></p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="demo-tier">Banner Tier Filter</label>
+              <select id="demo-tier">
+                <option value="" selected>All Tiers (Weighted 1× / 2× / 3×)</option>
+                <option value="matriarch">Matriarchs Only (Espresso &amp; Brass + Sponsor Plate)</option>
+                <option value="dominant_hog">Dominant Hogs Only (Forest Pine + Products)</option>
+                <option value="subordinate_hog">Subordinate Hog Only (Slim Ivory Strip)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="demo-rotate">Auto-Rotation Speed</label>
+              <select id="demo-rotate">
+                <option value="3">Every 3 seconds (Fast Preview)</option>
+                <option value="5">Every 5 seconds</option>
+                <option value="7" selected>Every 7 seconds (Default)</option>
+                <option value="12">Every 12 seconds</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="demo-position">Banner Placement</label>
+              <select id="demo-position">
+                <option value="top" selected>Top of Page (Above Header)</option>
+                <option value="bottom">Bottom Bar</option>
+                <option value="corner">Compact Corner Card</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="demo-theme">Color Style</label>
+              <select id="demo-theme">
+                <option value="woodland" selected>Woodland Editorial</option>
+                <option value="light">Warm Ivory Paper</option>
+                <option value="dark">Deep Espresso</option>
+                <option value="auto">Match Device</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
+            <button type="button" class="btn btn-primary" id="btn-apply-demo">Update Live Banner</button>
+            <a class="btn btn-ghost" href="./dashboard.html">Customize in Dashboard →</a>
+          </div>
+        </div>
+
+        <div class="comic-card comic-card-emerald">
+          <h2>Live Banner Activity Feed</h2>
+          <p class="form-help" style="margin-bottom:10px;">
+            Watch partner businesses rotate automatically at the top of the page, or click buttons and hover the showcase drawer to see live interactions appear below.
+          </p>
+          <pre class="code-block" id="demo-event-log" style="min-height:210px;max-height:260px;overflow-y:auto;margin:0 0 12px;">Starting live banner rotation...</pre>
+          <div>
+            <strong style="display:block;font-size:0.88rem;margin-bottom:4px;">Live Banner Code Matching Your Demo Selections:</strong>
+            <pre class="code-block" id="demo-live-snippet" style="margin:0;font-size:0.8rem;"></pre>
+          </div>
+        </div>
+      </div>
+
+      <article class="comic-card" style="margin-top:24px;">
+        <span class="kicker">SAMPLE HOST WEBSITE</span>
+        <h2 style="margin-top:10px;">Pinecone Mail — Sample Small Business Page</h2>
+        <p style="color:var(--ink-muted);margin:0;">
+          Your website’s own typography, colors, menus, and buttons stay completely untouched when you add Sounder. Visitors can browse featured partner businesses right above the header, open product showcases on hover, or close the banner anytime with one tap.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 Sounder · A project of the Frolicking Piggy Team · <a href="./contact.html">Contact us</a> · <a href="./index.html">Back to Home</a> · <a href="./docs.html">Easy Setup Guide</a></span>
+        <span>Clean top placement · Auto-rotating by category</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/store.js"></script>
+  <script src="./js/widget.js" data-company="pinecone-mail" data-position="top" data-theme="woodland" data-rotate-interval="5"></script>
+  <script src="./js/app.js"></script>
+  <script>
+    (async function () {
+      const logEl = document.getElementById('demo-event-log');
+      const snippetEl = document.getElementById('demo-live-snippet');
+      const chipsWrap = document.getElementById('demo-category-chips');
+      const catSummary = document.getElementById('demo-cat-summary');
+      const lines = [];
+      let selectedCategories = [];
+
+      const friendlyAction = {
+        impression: 'Displayed',
+        click: 'Visited',
+        offering_click: 'Clicked product',
+        sponsor_click: 'Clicked sponsor',
+        drawer_open: 'Opened showcase'
+      };
+
+      window.addEventListener('sounder:interaction', (ev) => {
+        const d = ev.detail || {};
+        const label = friendlyAction[d.type] || d.type;
+        const cat = d.category ? ` [${d.category}]` : '';
+        lines.unshift(`[${new Date().toLocaleTimeString()}] ${label}: ${d.companyName}${cat}`);
+        if (logEl) logEl.textContent = lines.slice(0, 14).join('\n');
+      });
+
+      const [config, allCompanies] = await Promise.all([
+        window.SounderStore.loadConfig(),
+        window.SounderStore.getAllActiveCompanies()
+      ]);
+
+      function updateSnippet() {
+        const position = document.getElementById('demo-position').value;
+        const theme = document.getElementById('demo-theme').value;
+        const rotateSec = Number(document.getElementById('demo-rotate').value) || 7;
+        const base = config?.site?.publicBaseUrl || new URL('./', window.location.href).href;
+        const scriptUrl = new URL('js/widget.js', base).href;
+        const attrs = [
+          `src="${scriptUrl}"`,
+          `data-company="pinecone-mail"`,
+          `data-position="${position}"`,
+          `data-theme="${theme}"`
+        ];
+        if (selectedCategories.length) {
+          attrs.push(`data-categories="${selectedCategories.join(',')}"`);
+        }
+        if (rotateSec !== 7) {
+          attrs.push(`data-rotate-interval="${rotateSec}"`);
+        }
+        if (snippetEl) snippetEl.textContent = `<script ${attrs.join(' ')} defer><\/script>`;
+      }
+
+      function renderCategoryChips() {
+        if (!chipsWrap) return;
+        const cats = Array.isArray(config.categories) ? config.categories : [];
+        const isAll = selectedCategories.length === 0;
+        chipsWrap.innerHTML = [
+          `<label class="category-chip ${isAll ? 'selected-all' : ''}">
+            <input type="checkbox" value="__all__" ${isAll ? 'checked' : ''} />
+            <span>All Categories</span>
+          </label>`,
+          ...cats.map(cat => {
+            const checked = selectedCategories.includes(cat);
+            return `<label class="category-chip ${checked ? 'selected' : ''}">
+              <input type="checkbox" value="${cat}" ${checked ? 'checked' : ''} />
+              <span>${cat}</span>
+            </label>`;
+          })
+        ].join('');
+
+        chipsWrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            if (cb.value === '__all__') {
+              selectedCategories = [];
+            } else {
+              const set = new Set(selectedCategories);
+              if (cb.checked) set.add(cb.value);
+              else set.delete(cb.value);
+              selectedCategories = Array.from(set);
+            }
+            renderCategoryChips();
+            applyDemoBanner();
+          });
+        });
+
+        const matching = window.SounderWidget.filterByCategories(allCompanies, selectedCategories).filter(c => c.slug !== 'pinecone-mail');
+        const owners = new Set(matching.map(c => c.ownerHandle)).size;
+        if (catSummary) {
+          catSummary.textContent = selectedCategories.length
+            ? `Rotating ${matching.length} partner businesses from ${owners} pack members in: ${selectedCategories.join(', ')}`
+            : `Rotating all ${matching.length} partner businesses across ${owners} pack members`;
+        }
+        updateSnippet();
+      }
+
+      function applyDemoBanner() {
+        const tier = document.getElementById('demo-tier').value;
+        const position = document.getElementById('demo-position').value;
+        const theme = document.getElementById('demo-theme').value;
+        const rotateIntervalSec = Number(document.getElementById('demo-rotate').value) || 7;
+        document.body.style.paddingBottom = position === 'bottom' ? '82px' : '0px';
+        updateSnippet();
+        window.SounderWidget.mountPageBanner({
+          company: 'pinecone-mail',
+          position,
+          theme,
+          categories: selectedCategories,
+          rotateIntervalSec,
+          forceTier: tier || null
+        });
+      }
+
+      document.getElementById('btn-apply-demo')?.addEventListener('click', applyDemoBanner);
+      ['demo-tier', 'demo-position', 'demo-theme', 'demo-rotate'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', applyDemoBanner);
+      });
+
+      renderCategoryChips();
+    })();
+  </script>
+</body>
+</html>

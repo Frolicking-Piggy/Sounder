@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "handle": "fern-craft",
+  "name": "Clara Oak",
+  "role": "Solo App Creator",
+  "avatar": "pine.svg",
+  "tier": "subordinate_hog",
+  "createdAt": "2026-12-01T18:05:00Z",
+  "companies": [
+    {
+      "id": "co_fern_notes",
+      "slug": "fern-notes",
+      "name": "Fern Notes",
+      "url": "https://fernnotes.demo",
+      "logo": "pine.svg",
+      "category": "Business & Productivity",
+      "status": "active",
+      "tagline": "Calm, distraction-free daily planner & project notebook for solo makers.",
+      "taglines": [
+        "Calm, distraction-free daily planner & project notebook for solo makers."
+      ],
+      "perk": "",
+      "ctaLabel": "Visit",
+      "badgeText": "",
+      "offerings": [
+        {
+          "title": "Daily Focus Notebook",
+          "subtitle": "Calm morning & evening work pages",
+          "price": "Free",
+          "url": "https://fernnotes.demo/daily",
+          "tag": "Product"
+        },
+        {
+          "title": "Project Binder Templates",
+          "subtitle": "20 clean checklists for solo makers",
+          "price": "$14 once",
+          "url": "https://fernnotes.demo/binders",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#1F7A4C",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "nunito",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

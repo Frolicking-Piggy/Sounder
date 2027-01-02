@@ -1,0 +1,15 @@
+company_slug,tier,impressions,clicks,ctr_pct,drawer_opens,offering_clicks,sponsor_clicks
+pinecone-mail,matriarch,2140,118,5.51,246,84,44
+moss-and-pixel,matriarch,1985,109,5.49,231,79,38
+acorn-ledger,matriarch,1820,92,5.05,188,61,26
+truffle-fonts,matriarch,1690,83,4.91,172,52,21
+bristle-guides,matriarch,1510,71,4.70,141,36,17
+tusker-ci,dominant_hog,1120,51,4.55,64,24,0
+bramble-forms,dominant_hog,1045,48,4.59,55,21,0
+acorn-cron,dominant_hog,960,41,4.27,44,16,0
+snout-ping,dominant_hog,890,37,4.16,27,10,0
+acorn-boost,dominant_hog,810,32,3.95,16,6,0
+snout-tidy,subordinate_hog,240,9,3.75,0,0,0
+fern-notes,subordinate_hog,225,8,3.56,0,0,0
+mudpie-sprites,subordinate_hog,205,7,3.41,0,0,0
+mudpie-checkout,subordinate_hog,180,6,3.33,0,0,0

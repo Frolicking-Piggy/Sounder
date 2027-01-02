@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "handle": "moss-studio",
+  "name": "Leo Bramble",
+  "role": "Cartoon Illustrator & Brand Designer",
+  "avatar": "palette.svg",
+  "tier": "matriarch",
+  "createdAt": "2026-10-20T14:15:00Z",
+  "companies": [
+    {
+      "id": "co_moss_pixel",
+      "slug": "moss-and-pixel",
+      "name": "Moss & Pixel",
+      "url": "https://mossandpixel.demo",
+      "logo": "palette.svg",
+      "category": "Design & Creative",
+      "status": "active",
+      "tagline": "Hand-drawn cartoon mascot packs & playful illustrations for memorable websites.",
+      "taglines": [
+        "Hand-drawn cartoon mascot packs & playful illustrations for memorable websites.",
+        "Stand out from boring templates with a brand mascot visitors remember.",
+        "300+ crisp woodland characters ready for websites, socials & merch."
+      ],
+      "perk": "40% off launch bundle",
+      "ctaLabel": "Browse Art",
+      "badgeText": "WOODLAND PRO",
+      "offerings": [
+        {
+          "title": "Woodland Mascot Pack",
+          "subtitle": "80 cheerful illustrated critters",
+          "price": "$39 once",
+          "url": "https://mossandpixel.demo/woodland",
+          "tag": "Product"
+        },
+        {
+          "title": "Custom Brand Mascot",
+          "subtitle": "Original character + 6 poses",
+          "price": "$390 once",
+          "url": "https://mossandpixel.demo/custom",
+          "tag": "Service"
+        },
+        {
+          "title": "Playful Badge Kit",
+          "subtitle": "Buttons, ribbons & stickers",
+          "price": "$29 once",
+          "url": "https://mossandpixel.demo/badges",
+          "tag": "Product"
+        },
+        {
+          "title": "Social Share Cards",
+          "subtitle": "24 vibrant link preview designs",
+          "price": "$18 once",
+          "url": "https://mossandpixel.demo/cards",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "sponsor",
+        "sponsorName": "Inkpot Print",
+        "headline": "Die-cut vinyl mascot stickers shipped worldwide \u2014 50 stickers for $29.",
+        "ctaLabel": "Print Stickers",
+        "url": "https://inkpotprint.demo/?ref=sounder",
+        "rate": "$110/mo",
+        "bookingUrl": "https://mossandpixel.demo/sponsor"
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "woodland",
+        "accentColor": "#FFB703",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "bangers",
+        "selectedCategories": [
+          "Design & Creative",
+          "Marketing & Growth"
+        ],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [
+          "/cart*"
+        ],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "Fresh Autumn Critters illustration pack just dropped \u2014 25 new boars & owls!",
+        "sponsorBarUrl": "https://mossandpixel.demo/sponsor"
+      }
+    },
+    {
+      "id": "co_truffle_fonts",
+      "slug": "truffle-fonts",
+      "name": "Truffle Fonts",
+      "url": "https://trufflefonts.demo",
+      "logo": "star.svg",
+      "category": "Design & Creative",
+      "status": "active",
+      "tagline": "Expressive display & friendly lettering kits curated for playful brands.",
+      "taglines": [
+        "Expressive display & friendly lettering kits curated for playful brands.",
+        "Fast-loading headline fonts that give small shops big personality.",
+        "Ready-made font pairing recipes tested on desktop & mobile screens."
+      ],
+      "perk": "Free starter pairing kit",
+      "ctaLabel": "Preview Fonts",
+      "badgeText": "TYPE FORGE",
+      "offerings": [
+        {
+          "title": "Woodland Display Duo",
+          "subtitle": "Web + desktop font license",
+          "price": "$29 once",
+          "url": "https://trufflefonts.demo/woodland",
+          "tag": "Product"
+        },
+        {
+          "title": "Typography Makeover",
+          "subtitle": "48-hour website font refresh",
+          "price": "$120 once",
+          "url": "https://trufflefonts.demo/audit",
+          "tag": "Service"
+        },
+        {
+          "title": "Comic Ribbon Set",
+          "subtitle": "Ready-to-use badge headlines",
+          "price": "$15 once",
+          "url": "https://trufflefonts.demo/badges",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "Promote your creative shop or studio to 12,000+ designers & makers.",
+        "ctaLabel": "Claim Ad Space",
+        "url": "https://trufflefonts.demo/advertise",
+        "rate": "$99/mo",
+        "bookingUrl": "https://trufflefonts.demo/advertise"
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#7A3E1D",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": "https://trufflefonts.demo/advertise"
+      }
+    }
+  ],
+  "listingStatus": "active"
+}

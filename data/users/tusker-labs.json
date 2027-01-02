@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "handle": "tusker-labs",
+  "name": "Priya Rao",
+  "role": "Cloud & Uptime Maker",
+  "avatar": "trophy.svg",
+  "tier": "dominant_hog",
+  "createdAt": "2026-11-02T11:00:00Z",
+  "companies": [
+    {
+      "id": "co_tusker_ci",
+      "slug": "tusker-ci",
+      "name": "Tusker CI",
+      "url": "https://tuskerci.demo",
+      "logo": "trophy.svg",
+      "category": "Developer Tools",
+      "status": "active",
+      "tagline": "Blazing-fast build runners that cut your team\u2019s cloud build bill in half.",
+      "taglines": [
+        "Blazing-fast build runners that cut your team\u2019s cloud build bill in half."
+      ],
+      "perk": "1,000 free build mins",
+      "ctaLabel": "Speed Up Builds",
+      "badgeText": "DOMINANT HOG",
+      "offerings": [
+        {
+          "title": "Fast Cloud Runners",
+          "subtitle": "Drop-in speed boost for projects",
+          "price": "$0.003/min",
+          "url": "https://tuskerci.demo/arm",
+          "tag": "Product"
+        },
+        {
+          "title": "Instant Build Cache",
+          "subtitle": "Skip waiting on repeat builds",
+          "price": "$15/mo",
+          "url": "https://tuskerci.demo/cache",
+          "tag": "Product"
+        },
+        {
+          "title": "Speed Tune-Up",
+          "subtitle": "We halve your build time in 1 day",
+          "price": "$199 once",
+          "url": "https://tuskerci.demo/migrate",
+          "tag": "Service"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "light",
+        "accentColor": "#FF5A5F",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [
+          "Developer Tools",
+          "Business & Productivity"
+        ],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    },
+    {
+      "id": "co_snout_ping",
+      "slug": "snout-ping",
+      "name": "Snout Ping",
+      "url": "https://snoutping.demo",
+      "logo": "megaphone.svg",
+      "category": "Business & Productivity",
+      "status": "active",
+      "tagline": "Friendly website uptime alerts via text, Slack & email before customers notice.",
+      "taglines": [
+        "Friendly website uptime alerts via text, Slack & email before customers notice."
+      ],
+      "perk": "30% off annual plan",
+      "ctaLabel": "Start Pinging",
+      "badgeText": "DOMINANT HOG",
+      "offerings": [
+        {
+          "title": "30-Second Site Checks",
+          "subtitle": "18 global monitoring regions",
+          "price": "$7/mo",
+          "url": "https://snoutping.demo/checks",
+          "tag": "Product"
+        },
+        {
+          "title": "Public Status Pages",
+          "subtitle": "Branded status page for customers",
+          "price": "Included",
+          "url": "https://snoutping.demo/status",
+          "tag": "Product"
+        }
+      ],
+      "adSlot": {
+        "mode": "open",
+        "sponsorName": "",
+        "headline": "",
+        "ctaLabel": "",
+        "url": "",
+        "rate": "",
+        "bookingUrl": ""
+      },
+      "bannerConfig": {
+        "position": "top",
+        "theme": "auto",
+        "accentColor": "#2EC4B6",
+        "bgColor": "#FFF8E7",
+        "fontStyle": "fredoka",
+        "selectedCategories": [],
+        "rotateIntervalSec": 7,
+        "excludeCategories": [],
+        "excludeCompanies": [],
+        "hidePaths": [],
+        "delayMs": 0,
+        "scrollPx": 0,
+        "announcement": "",
+        "sponsorBarUrl": ""
+      }
+    }
+  ],
+  "listingStatus": "active"
+}
