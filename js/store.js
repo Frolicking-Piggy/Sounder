@@ -83,6 +83,16 @@
     return String((cfg.workers && cfg.workers[name]) || DEFAULT_WORKERS[name] || '').replace(/\/+$/, '');
   }
 
+  async function dashboardUrl(query) {
+    const config = await loadConfig();
+    const base = String(config?.site?.publicBaseUrl || '').trim() || new URL('./', global.location.href).href;
+    const url = new URL('dashboard.html', base.endsWith('/') ? base : base + '/');
+    for (const [key, value] of Object.entries(query || {})) {
+      if (value) url.searchParams.set(key, String(value));
+    }
+    return url.toString();
+  }
+
   async function workerFetch(name, path, options) {
     const config = await loadConfig();
     const base = workerUrl(config, name);
@@ -550,6 +560,7 @@
     formatPrice,
     oauthStartUrl,
     workerUrl,
+    dashboardUrl,
     workerFetch,
     normalizeCompany,
     saveUserOverride,

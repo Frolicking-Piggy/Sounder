@@ -7,7 +7,6 @@
   'use strict';
 
   const RAZORPAY_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
-  const DASHBOARD_URL = 'https://frolicking-piggy.github.io/Sounder/dashboard.html';
 
   function loadScript() {
     if (global.Razorpay) return Promise.resolve(global.Razorpay);
@@ -28,8 +27,11 @@
     });
   }
 
-  function dashboardReturn(paid) {
-    const url = new URL(DASHBOARD_URL);
+  async function dashboardReturn(paid) {
+    if (global.SounderStore?.dashboardUrl) {
+      return global.SounderStore.dashboardUrl(paid ? { paid } : {});
+    }
+    const url = new URL('dashboard.html', global.location.href);
     if (paid) url.searchParams.set('paid', paid);
     return url.toString();
   }
@@ -49,11 +51,11 @@
         name: 'Sounder',
         description: 'Sounder membership',
         handler: function () {
-          global.location.href = dashboardReturn('razorpay');
+          dashboardReturn('razorpay').then((url) => { global.location.href = url; });
         },
         modal: {
           ondismiss: function () {
-            global.location.href = dashboardReturn('');
+            dashboardReturn('').then((url) => { global.location.href = url; });
             resolve({ ok: true, cancelled: true });
           }
         }
