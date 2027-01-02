@@ -24,7 +24,28 @@
       .replace(/'/g, '&#39;');
   }
 
-  function showToast(text, kind = 'success') {
+  function activeSectionName() {
+    return document.querySelector('.tab-panel.active')?.getAttribute('data-panel') || 'companies';
+  }
+
+  function sectionErrorEl(section) {
+    const name = section || activeSectionName();
+    if (name === 'billing') return document.getElementById('billing-error');
+    if (name === 'analytics') return document.getElementById('analytics-error');
+    if (name === 'account') return document.getElementById('account-error');
+    return document.getElementById('companies-error');
+  }
+
+  function showToast(text, kind = 'success', section) {
+    if (kind === 'error' || kind === 'warn') {
+      const err = sectionErrorEl(section);
+      if (err) {
+        err.hidden = false;
+        err.textContent = text;
+        err.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+    }
     const el = document.getElementById('dash-toast');
     if (!el) return;
     el.className = `alert alert-${kind}`;
@@ -32,6 +53,16 @@
     el.hidden = false;
     clearTimeout(el._timer);
     el._timer = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+
+  function clearSectionErrors() {
+    ['billing-error', 'companies-error', 'analytics-error', 'account-error'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.hidden = true;
+        el.textContent = '';
+      }
+    });
   }
 
   function getSelectedCompany() {
@@ -44,7 +75,7 @@
       currentUser = await Store.saveAccount(currentUser);
       currentUser.handle = currentUser.username || currentUser.handle;
     } catch (err) {
-      showToast(err.message || 'Could not save your account.', 'error');
+      showToast(err.message || 'Could not save your account.', 'error', 'companies');
       return;
     }
     allActiveCompanies = await Store.getAllActiveCompanies();
@@ -62,7 +93,7 @@
         panels.forEach(p => p.classList.toggle('active', p.getAttribute('data-panel') === target));
         if (target === 'analytics') {
           if (!canOpenAnalytics()) {
-            showToast('Banner activity is included with Dominant Hogs and Matriarchs.', 'warn');
+            showToast('Banner activity is included with Dominant Hogs and Matriarchs.', 'warn', 'analytics');
             document.querySelector('.tab-btn[data-tab="companies"]')?.click();
             return;
           }
@@ -999,6 +1030,8 @@
     const gate = document.getElementById('dash-auth-gate');
     const main = document.getElementById('dash-main');
 
+    document.querySelectorAll('.nav-logout').forEach(btn => { btn.hidden = !currentUser; });
+
     if (!currentUser) {
       if (gate) gate.hidden = false;
       if (main) main.hidden = true;
@@ -1147,9 +1180,16 @@
       showToast(`Added sample views, clicks & showcase opens for "${co.name}"!`, 'success');
     });
 
-    document.getElementById('btn-logout')?.addEventListener('click', () => {
-      Store.clearSession();
-      global.location.href = './login.html';
+    function logOut() {
+      Store.signOut();
+      global.location.replace('./login.html');
+    }
+    document.getElementById('btn-logout')?.addEventListener('click', logOut);
+    document.getElementById('btn-logout-mobile')?.addEventListener('click', logOut);
+    global.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      const sess = Store.getSession();
+      if (!sess || !sess.token) global.location.replace('./login.html');
     });
 
     // Wire Upgrade & Manage Subscription interactive modals when live checkout URLs are not yet connected
@@ -1166,7 +1206,7 @@
       const verifiedRank = tierRank(verifiedTier);
       const targetRank = tierRank(tier);
       if (targetRank === verifiedRank) {
-        showToast(tierAlreadyLabel(tier, verifiedRank) + '.', 'info');
+        showToast(tierAlreadyLabel(tier, verifiedRank) + '.', 'info', 'billing');
         return;
       }
       const lowering = targetRank < verifiedRank;
@@ -1177,7 +1217,7 @@
         if (saved) provider = saved;
       }
       if (!provider) {
-        showToast(lowering ? 'This account has no saved payment method to update or cancel.' : 'Choose PayPal, Paddle, or Razorpay before checkout starts.', 'info');
+        showToast(lowering ? 'This account has no saved payment method to update or cancel.' : 'Choose PayPal, Paddle, or Razorpay before checkout starts.', 'error', 'billing');
         document.getElementById('billing-provider')?.focus();
         return;
       }
@@ -1192,7 +1232,7 @@
               paddleNote.hidden = false;
               paddleNote.textContent = 'Paddle checkout is not configured yet.';
             }
-            showToast('Paddle checkout is not configured yet.', 'error');
+            showToast('Paddle checkout is not configured yet.', 'error', 'billing');
             return;
           }
           const transactionId = global.SounderPaddle?.transactionIdFrom(res) || '';
@@ -1202,7 +1242,7 @@
               email: currentUser?.email || '',
               username: currentUser?.username || currentUser?.handle || ''
             });
-            if (!opened.ok) showToast(opened.message || 'Could not open Paddle checkout.', 'error');
+            if (!opened.ok) showToast(opened.message || 'Could not open Paddle checkout.', 'error', 'billing');
             return;
           }
         }
@@ -1211,7 +1251,7 @@
             keyId: res.keyId,
             subscriptionId: res.subscriptionId
           });
-          if (!opened.ok) showToast(opened.message || 'Could not open Razorpay checkout.', 'error');
+          if (!opened.ok) showToast(opened.message || 'Could not open Razorpay checkout.', 'error', 'billing');
           return;
         }
         if (res.checkoutUrl) {
@@ -1223,21 +1263,72 @@
         syncAllViews();
         showToast(lowering ? 'Your membership was updated after the payment method confirmed it.' : 'Membership updated.', 'success');
       } catch (err) {
-        showToast(err.message || 'Could not start the payment request.', 'error');
+        showToast(err.message || 'Could not start the payment request.', 'error', 'billing');
       }
     }
     document.getElementById('btn-checkout-dominant')?.addEventListener('click', (e) => {
       e.preventDefault();
+      const verifiedRank = tierRank(verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog');
+      if (verifiedRank > 2) {
+        openSubscriptionManage();
+        return;
+      }
       beginCheckout('dominant_hog', 'subscribe');
     });
     document.getElementById('btn-checkout-matriarch')?.addEventListener('click', (e) => {
       e.preventDefault();
       beginCheckout('matriarch', 'subscribe');
     });
-    document.getElementById('btn-downgrade-free')?.addEventListener('click', () => beginCheckout('subordinate_hog', 'cancel'));
+    let pendingManageChoice = null;
+    function openSubscriptionManage() {
+      const panel = document.getElementById('subscription-manage');
+      const planEl = document.getElementById('subscription-manage-plan');
+      const choices = document.getElementById('subscription-manage-choices');
+      const confirmBtn = document.getElementById('btn-confirm-subscription-change');
+      const verifiedTier = verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog';
+      const provider = savedPaymentProvider() || 'none saved';
+      pendingManageChoice = null;
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (planEl) {
+        planEl.textContent = `You are on ${tierDisplayName(verifiedTier)}. Payment method: ${provider}.`;
+      }
+      if (choices) {
+        const options = [];
+        if (tierRank(verifiedTier) > 2) options.push(['dominant_hog', 'Downgrade to Dominant Hogs']);
+        if (tierRank(verifiedTier) > 1) options.push(['subordinate_hog', 'Cancel and switch to Subordinate Hog']);
+        choices.innerHTML = options.length
+          ? options.map(([tier, label]) => `<button type="button" class="btn btn-ghost" data-manage-tier="${tier}">${label}</button>`).join('')
+          : '<p class="form-help">This account has no paid subscription to change.</p>';
+        choices.querySelectorAll('[data-manage-tier]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingManageChoice = btn.getAttribute('data-manage-tier');
+            if (confirmBtn) confirmBtn.disabled = false;
+            choices.querySelectorAll('[data-manage-tier]').forEach(other => other.classList.toggle('btn-primary', other === btn));
+          });
+        });
+      }
+      if (panel) panel.hidden = false;
+      panel?.scrollIntoView({ block: 'nearest' });
+    }
     document.getElementById('btn-manage-subscription')?.addEventListener('click', (e) => {
       e.preventDefault();
-      beginCheckout('subordinate_hog', 'cancel');
+      document.querySelector('.tab-btn[data-tab="billing"]')?.click();
+      openSubscriptionManage();
+    });
+    document.getElementById('btn-close-subscription-manage')?.addEventListener('click', () => {
+      pendingManageChoice = null;
+      const panel = document.getElementById('subscription-manage');
+      if (panel) panel.hidden = true;
+    });
+    document.getElementById('btn-confirm-subscription-change')?.addEventListener('click', () => {
+      if (!pendingManageChoice) {
+        showToast('Choose a downgrade or a cancellation before confirming.', 'warn', 'billing');
+        return;
+      }
+      beginCheckout(pendingManageChoice, pendingManageChoice === 'subordinate_hog' ? 'cancel' : 'downgrade');
+    });
+    document.getElementById('btn-downgrade-free')?.addEventListener('click', () => {
+      openSubscriptionManage();
     });
     document.querySelectorAll('[data-founder-tier]').forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -1248,7 +1339,7 @@
           syncAllViews();
           showToast('Founder tier updated.', 'success');
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(err.message, 'error', 'billing');
         }
       });
     });
@@ -1290,7 +1381,7 @@
             return;
           }
         } catch (err) {
-          if (attempt === 5) showToast(err.message || 'The payment is complete, and the membership is still updating.', 'warn');
+          if (attempt === 5) showToast(err.message || 'The payment is complete, and the membership is still updating.', 'warn', 'billing');
         }
         await new Promise(resolve => setTimeout(resolve, 1500));
       }

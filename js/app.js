@@ -37,17 +37,43 @@
       });
     }
 
+    function logOutEverywhere() {
+      global.SounderStore?.signOut?.() || global.SounderStore?.clearSession();
+      global.location.replace('./login.html');
+    }
+    document.getElementById('btn-logout')?.addEventListener('click', logOutEverywhere);
+    global.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      const page = String(global.location.pathname || '');
+      if (!/dashboard\.html|choose-username\.html/.test(page)) return;
+      const sess = global.SounderStore?.getSession();
+      if (!sess || !sess.token) global.location.replace('./login.html');
+    });
+
     if (global.SounderStore) {
       const sess = global.SounderStore.getSession();
       const authSlot = document.getElementById('nav-auth-slot');
       const mobileAuthSlot = document.getElementById('mobile-auth-slot');
       if (sess) {
         if (authSlot) {
-          authSlot.innerHTML = `<a class="btn btn-sm btn-gold" href="./dashboard.html">Dashboard (${esc(sess.handle)})</a>`;
+          authSlot.innerHTML = `<a class="btn btn-sm btn-gold" href="./dashboard.html">Dashboard (${esc(sess.handle)})</a><button type="button" class="btn btn-sm btn-ghost nav-logout" data-sounder-logout>Log Out</button>`;
         }
         if (mobileAuthSlot) {
-          mobileAuthSlot.innerHTML = `<a class="btn btn-gold" href="./dashboard.html">Open Dashboard (${esc(sess.handle)})</a>`;
+          mobileAuthSlot.innerHTML = `<a class="btn btn-gold" href="./dashboard.html">Open Dashboard (${esc(sess.handle)})</a><button type="button" class="btn btn-ghost nav-logout" data-sounder-logout>Log Out</button>`;
         }
+        const header = document.querySelector('.site-header .nav-bar');
+        if (header && !document.getElementById('btn-logout') && !document.getElementById('btn-logout-public')) {
+          const logout = document.createElement('button');
+          logout.type = 'button';
+          logout.id = 'btn-logout-public';
+          logout.className = 'btn btn-sm btn-ghost nav-logout';
+          logout.setAttribute('data-sounder-logout', '');
+          logout.textContent = 'Log Out';
+          header.appendChild(logout);
+        }
+        document.querySelectorAll('[data-sounder-logout]').forEach(btn => {
+          btn.addEventListener('click', logOutEverywhere);
+        });
       }
     }
   }
@@ -661,6 +687,11 @@
     const form = document.getElementById('username-form');
     if (!form || !global.SounderStore) return;
     global.SounderStore.captureTokenFromHash();
+    const sess = global.SounderStore.getSession();
+    if (!sess || !sess.token) {
+      global.location.replace('./login.html');
+      return;
+    }
     const msg = document.getElementById('username-msg');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

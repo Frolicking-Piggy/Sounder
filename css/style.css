@@ -1971,8 +1971,16 @@ input[type="color"] {
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+.nav-logout {
+  display: inline-flex;
+}
+.nav-logout[hidden] {
+  display: none !important;
+}
 @media (max-width: 780px) {
   .nav-links, .nav-actions { display: none; }
+  .nav-logout { display: inline-flex; }
+  .nav-actions .nav-logout { display: none; }
   .mobile-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
   .grid-2, .form-grid, .footer-grid { grid-template-columns: minmax(0, 1fr); }
   .section { padding: 40px 0; }

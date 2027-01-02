@@ -29,9 +29,8 @@
           <li><a href="./docs.html">Setup Guide</a></li>
         </ul>
       </nav>
-      <div class="nav-actions">
-        <button type="button" class="btn btn-sm btn-ghost" id="btn-logout">Log Out</button>
-      </div>
+      <div class="nav-actions"></div>
+      <button type="button" class="btn btn-sm btn-ghost nav-logout" id="btn-logout">Log Out</button>
       <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menu ☰</button>
     </div>
     <div class="mobile-drawer" id="mobile-drawer">
@@ -40,6 +39,7 @@
       <a href="./pricing.html">Wild Boar Tiers</a>
       <a href="./demo-host.html">Live Website Demo</a>
       <a href="./docs.html">Easy Setup Guide</a>
+      <button type="button" class="btn btn-sm btn-ghost nav-logout" id="btn-logout-mobile">Log Out</button>
     </div>
   </header>
 
@@ -76,6 +76,7 @@
 
         <div id="dash-toast" hidden></div>
         <div id="dash-account-status" class="alert alert-info" style="margin-bottom:18px;"></div>
+        <div id="account-error" class="alert alert-error" hidden></div>
 
         <!-- 3 Clean Editorial Tabs (No Payment/Billing, No JSON) -->
         <div class="tab-bar" role="tablist">
@@ -86,6 +87,7 @@
 
         <!-- TAB 1: Multi-Company Manager, Category Picker & Live Snippet -->
         <section class="tab-panel active" data-panel="companies">
+          <div id="companies-error" class="alert alert-error" hidden></div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
             <div>
               <span class="kicker">YOUR WEBSITES &amp; PRODUCT CATALOGS</span>
@@ -328,6 +330,18 @@
             </div>
           </div>
 
+          <div id="billing-error" class="alert alert-error" hidden></div>
+          <div id="subscription-manage" class="comic-card" hidden style="margin-bottom:20px;">
+            <span class="kicker">MANAGE SUBSCRIPTION</span>
+            <h3 style="margin:8px 0 6px;">Current plan</h3>
+            <p id="subscription-manage-plan" class="form-help"></p>
+            <p class="form-help">Choose a downgrade or a cancellation. Sounder does not change the subscription until you confirm that choice.</p>
+            <div id="subscription-manage-choices" style="display:grid;gap:8px;margin:12px 0;"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn btn-primary" id="btn-confirm-subscription-change" disabled>Confirm this change</button>
+              <button type="button" class="btn btn-ghost" id="btn-close-subscription-manage">Keep current plan</button>
+            </div>
+          </div>
           <div id="billing-mode-notice" class="alert alert-info" style="margin-bottom:20px;"></div>
           <p id="paddle-checkout-note" class="form-help" hidden></p>
           <div class="comic-card" style="margin-bottom:20px;">
@@ -392,6 +406,7 @@
 
         <!-- TAB 3: Account-Level & Individual Business Banner Activity + Visual Charts -->
         <section class="tab-panel" data-panel="analytics">
+          <div id="analytics-error" class="alert alert-error" hidden></div>
           <div class="comic-card comic-card-emerald" style="margin-bottom:20px;">
             <span class="kicker">CHOOSE REPORT VIEW</span>
             <h2 id="analytics-scope-heading" style="font-size:1.45rem;margin:8px 0 4px;">Account Overview — All Your Websites</h2>

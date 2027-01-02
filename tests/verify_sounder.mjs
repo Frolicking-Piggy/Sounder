@@ -140,6 +140,13 @@ function runStaticChecks() {
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Store.confirmCheckout'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/paddle-checkout.js'), 'utf8').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html?paid=paddle'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Switch to Dominant Hogs'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('id="btn-logout"'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('id="subscription-manage"'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('openSubscriptionManage'));
+  assert.ok(!fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes("btn-manage-subscription')?.addEventListener('click', (e) => {\n      e.preventDefault();\n      beginCheckout('subordinate_hog', 'cancel');"));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8').includes('function signOut'));
+  assert.ok(paypalSrc.includes('application_context'));
+  assert.ok(paypalSrc.includes('BILLING.SUBSCRIPTION.UPDATED'));
   assert.ok(accountsSrc.includes('heartbeatToken'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('Choose PayPal, Paddle, or Razorpay'));
   assert.ok(dashSrc.includes('Choose PayPal, Paddle, or Razorpay before checkout starts.'));

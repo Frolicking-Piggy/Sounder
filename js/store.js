@@ -182,7 +182,28 @@
   }
 
   function clearSession() {
-    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    try { localStorage.removeItem(STORAGE_KEYS.SESSION); } catch {}
+    try { sessionStorage.removeItem(STORAGE_KEYS.SESSION); } catch {}
+    try {
+      const doomed = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && /^sounder_session/i.test(key)) doomed.push(key);
+      }
+      doomed.forEach(key => localStorage.removeItem(key));
+    } catch {}
+    try {
+      const doomed = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        if (key && /^sounder_session/i.test(key)) doomed.push(key);
+      }
+      doomed.forEach(key => sessionStorage.removeItem(key));
+    } catch {}
+  }
+
+  function signOut() {
+    clearSession();
   }
 
   function captureTokenFromHash() {
@@ -212,7 +233,8 @@
         ...data.user,
         handle: data.user.username
       };
-    } catch {
+    } catch (err) {
+      if (err && (err.status === 401 || err.status === 403)) clearSession();
       return null;
     }
   }
@@ -514,6 +536,7 @@
     getSession,
     setSession,
     clearSession,
+    signOut,
     captureTokenFromHash,
     getCurrentUser,
     login,
