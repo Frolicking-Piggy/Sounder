@@ -1300,7 +1300,10 @@
       const verifiedTier = verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog';
       const provider = savedPaymentProvider();
       pendingManageChoice = null;
-      if (confirmBtn) confirmBtn.disabled = true;
+      if (confirmBtn) {
+        confirmBtn.hidden = true;
+        confirmBtn.disabled = true;
+      }
       if (planEl) {
         planEl.textContent = provider
           ? `You are on ${tierDisplayName(verifiedTier)}. Payment method: ${provider}.`
@@ -1311,13 +1314,22 @@
         if (tierRank(verifiedTier) > 2) options.push(['dominant_hog', 'Downgrade to Dominant Hogs']);
         if (tierRank(verifiedTier) > 1) options.push(['subordinate_hog', 'Cancel and switch to Subordinate Hog']);
         choices.innerHTML = options.length
-          ? options.map(([tier, label]) => `<button type="button" class="btn btn-ghost" data-manage-tier="${tier}">${label}</button>`).join('')
+          ? options.map(([tier, label]) => `<button type="button" class="btn btn-ghost" data-manage-tier="${tier}" aria-pressed="false">${label}</button>`).join('')
           : '<p class="form-help">This account has no paid subscription to change.</p>';
         choices.querySelectorAll('[data-manage-tier]').forEach(btn => {
           btn.addEventListener('click', () => {
             pendingManageChoice = btn.getAttribute('data-manage-tier');
-            if (confirmBtn) confirmBtn.disabled = false;
-            choices.querySelectorAll('[data-manage-tier]').forEach(other => other.classList.toggle('btn-primary', other === btn));
+            if (confirmBtn) {
+              confirmBtn.hidden = false;
+              confirmBtn.disabled = false;
+            }
+            choices.querySelectorAll('[data-manage-tier]').forEach(other => {
+              const selected = other === btn;
+              other.classList.toggle('is-selected', selected);
+              other.classList.toggle('btn-primary', selected);
+              other.classList.toggle('btn-ghost', !selected);
+              other.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
           });
         });
       }
@@ -1390,7 +1402,7 @@
           currentUser = await Store.getCurrentUser();
           verifiedUserRecord = currentUser;
           syncAllViews();
-          if (confirmed?.confirmed || (currentUser && confirmed?.tier && currentUser.tier === confirmed.tier && !confirmed.pending)) {
+          if (!confirmed?.pending && confirmed?.confirmed && currentUser && confirmed?.tier && currentUser.tier === confirmed.tier) {
             showToast('Your verified membership is updated.', 'success');
             return;
           }
@@ -1399,6 +1411,9 @@
         }
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
+      showToast(provider === 'paypal'
+        ? 'PayPal has not confirmed the new plan yet. The current membership stays until PayPal confirms it.'
+        : 'The payment is complete, and the membership is still updating.', 'warn', 'billing');
     }
     global.addEventListener('sounder:paddle-checkout', (event) => {
       if (event.detail?.name === 'checkout.completed') {

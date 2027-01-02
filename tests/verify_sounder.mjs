@@ -147,6 +147,10 @@ function runStaticChecks() {
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8').includes('function signOut'));
   assert.ok(paypalSrc.includes('application_context'));
   assert.ok(paypalSrc.includes('BILLING.SUBSCRIPTION.UPDATED'));
+  assert.ok(paypalSrc.includes('waitingTier && waitingTier !== \'subordinate_hog\' && tier !== waitingTier'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('id="btn-confirm-subscription-change" hidden disabled'));
+  assert.ok(dashSrc.includes("confirmBtn.hidden = true"));
+  assert.ok(dashSrc.includes("other.classList.toggle('is-selected', selected)"));
   assert.ok(accountsSrc.includes('heartbeatToken'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('Choose PayPal, Paddle, or Razorpay'));
   assert.ok(dashSrc.includes('Choose PayPal, Paddle, or Razorpay before checkout starts.'));

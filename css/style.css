@@ -467,6 +467,14 @@ h1, h2, h3, h4, p, li, summary, .faq-body, .alert, .form-help {
   color: var(--ink);
 }
 
+#subscription-manage-choices .btn.is-selected,
+#subscription-manage-choices .btn[aria-pressed="true"] {
+  background: var(--brass);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
 /* Editorial Small-Caps Kicker with Hairline Rule */
 .kicker,
 .ribbon {
@@ -1974,6 +1982,7 @@ input[type="color"] {
 .nav-logout {
   display: inline-flex;
 }
+.btn[hidden],
 .nav-logout[hidden] {
   display: none !important;
 }
