@@ -1222,10 +1222,8 @@
       const lowering = targetRank < verifiedRank;
       const requestAction = lowering ? (tier === 'subordinate_hog' ? 'cancel' : 'downgrade') : (action || 'subscribe');
       let provider = selectedCheckoutProvider();
-      if (lowering) {
-        const saved = savedPaymentProvider();
-        if (saved) provider = saved;
-      }
+      const saved = savedPaymentProvider();
+      if (saved && (lowering || confirmedPaidSubscription())) provider = saved;
       if (!provider) {
         showToast(lowering ? 'This account has no saved payment method to update or cancel.' : 'Choose PayPal, Paddle, or Razorpay before checkout starts.', 'error', 'billing');
         document.getElementById('billing-provider')?.focus();

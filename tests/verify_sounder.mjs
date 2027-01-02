@@ -159,6 +159,7 @@ function runStaticChecks() {
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Already on Subordinate Hog'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('canUseProducts'));
   assert.ok(accountsSrc.includes('tierFeatureError'));
+  assert.ok(accountsSrc.includes('subscriptionId: user.payment.subscriptionId || \'\''));
   assert.ok(!/microsoft/i.test(accountsSrc), 'Accounts Worker still contains Microsoft OAuth');
   assert.ok(!/no payment needed/i.test(fs.readFileSync(path.join(ROOT, 'pricing.html'), 'utf8')));
   assert.ok(razorSrc.includes('x-razorpay-event-id'));
