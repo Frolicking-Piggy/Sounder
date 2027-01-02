@@ -298,10 +298,10 @@
     return { ...data.user, handle: data.user.username };
   }
 
-  async function chooseUsername(username) {
+  async function chooseUsername(username, firstCompany) {
     const data = await workerFetch('accounts', '/username', {
       method: 'POST',
-      body: JSON.stringify({ username })
+      body: JSON.stringify({ username, firstCompany: firstCompany || null })
     });
     setSession(data.user, data.token);
     return data.user;

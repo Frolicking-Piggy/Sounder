@@ -22,17 +22,43 @@
     </div>
   </header>
   <main class="section">
-    <div class="container" style="max-width:520px;">
+    <div class="container" style="max-width:640px;">
       <div class="comic-card comic-card-gold">
         <h1 style="font-size:1.8rem;">Choose a username</h1>
-        <p class="form-help">Your username is unique and identifies your account, including for payments.</p>
+        <p class="form-help">Your username is unique and identifies your account, including for payments. Add your first business before the account is ready.</p>
         <div id="username-msg" hidden></div>
         <form id="username-form">
           <div class="form-field">
             <label for="choose-username">Username</label>
             <input type="text" id="choose-username" required placeholder="e.g. Sunny Bakery" />
           </div>
-          <button type="submit" class="btn btn-lg btn-primary" style="width:100%;">Save Username</button>
+          <h3 style="margin:16px 0 10px;">Your First Website or Business</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="choose-co-name">Business Name</label>
+              <input type="text" id="choose-co-name" required placeholder="e.g. Sunny Bakery Studio" />
+            </div>
+            <div class="form-field">
+              <label for="choose-co-url">Website Link</label>
+              <input type="url" id="choose-co-url" required placeholder="https://sunnybakery.demo" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="choose-co-cat">Business Category</label>
+              <select id="choose-co-cat">
+                <option value="Business &amp; Productivity">Business &amp; Productivity</option>
+                <option value="Design &amp; Creative">Design &amp; Creative</option>
+                <option value="Shops &amp; Retail">Shops &amp; Retail</option>
+                <option value="Food &amp; Drink">Food &amp; Drink</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="choose-co-tagline">Short Headline</label>
+              <input type="text" id="choose-co-tagline" required placeholder="Fresh handmade sourdough boxes shipped every Friday." />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-lg btn-primary" style="width:100%;">Save Username and Business</button>
         </form>
       </div>
     </div>

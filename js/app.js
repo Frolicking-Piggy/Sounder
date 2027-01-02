@@ -693,10 +693,22 @@
       return;
     }
     const msg = document.getElementById('username-msg');
+    global.SounderStore.loadConfig().then((config) => {
+      const catEl = document.getElementById('choose-co-cat');
+      if (catEl && Array.isArray(config?.categories) && config.categories.length) {
+        catEl.innerHTML = config.categories.map(cat => `<option value="${String(cat).replace(/"/g, '&quot;')}">${String(cat).replace(/&/g, '&amp;')}</option>`).join('');
+      }
+    });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await global.SounderStore.chooseUsername(document.getElementById('choose-username')?.value || '');
+        await global.SounderStore.chooseUsername(document.getElementById('choose-username')?.value || '', {
+          name: document.getElementById('choose-co-name')?.value || '',
+          url: document.getElementById('choose-co-url')?.value || '',
+          category: document.getElementById('choose-co-cat')?.value || 'Business & Productivity',
+          tagline: document.getElementById('choose-co-tagline')?.value || '',
+          logo: 'rocket.svg'
+        });
         global.location.href = './dashboard.html';
       } catch (err) {
         if (msg) {
