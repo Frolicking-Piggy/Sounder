@@ -610,7 +610,7 @@
     if (!global.SounderStore) return;
     const config = await global.SounderStore.loadConfig();
     const fx = await global.SounderStore.loadFx();
-    const prices = config.prices || { dominantUsd: 6.5, matriarchUsd: 8 };
+    const prices = config.prices;
     const domPrice = document.getElementById('price-dominant');
     const matPrice = document.getElementById('price-matriarch');
     const note = document.getElementById('tier-price-note');

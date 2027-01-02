@@ -10,26 +10,12 @@
     LOCAL_STATS: 'sounder_local_stats_v1'
   };
 
-  const DEFAULT_TIERS = {
-    subordinate_hog: { id: 'subordinate_hog', name: 'Subordinate Hog', weight: 1, bannerHeightPx: 36, maxOfferings: 0, hasDrawer: false, hasAdSlot: false, hasAbTaglines: false },
-    dominant_hog: { id: 'dominant_hog', name: 'Dominant Hogs', weight: 2, bannerHeightPx: 48, maxOfferings: 3, hasDrawer: true, hasAdSlot: false, hasAbTaglines: false },
-    matriarch: { id: 'matriarch', name: 'Matriarchs', weight: 3, bannerHeightPx: 64, maxOfferings: 4, hasDrawer: true, hasAdSlot: true, hasAbTaglines: true }
-  };
-
   const VALID_TIERS = ['subordinate_hog', 'dominant_hog', 'matriarch'];
   const ALLOWED_LOGOS = [
     'boar.svg', 'crown.svg', 'acorn.svg', 'pine.svg', 'mushroom.svg', 'paws.svg',
     'sparkles.svg', 'megaphone.svg', 'trophy.svg', 'rocket.svg', 'coins.svg',
     'palette.svg', 'star.svg', 'party.svg', 'leaf.svg', 'shield.svg'
   ];
-
-  const DEFAULT_WORKERS = {
-    accounts: 'https://sounder-accounts.frolickingpiggy.workers.dev',
-    paypal: 'https://sounder-paypal.frolickingpiggy.workers.dev',
-    razorpay: 'https://sounder-razorpay.frolickingpiggy.workers.dev',
-    paddle: 'https://sounder-paddle.frolickingpiggy.workers.dev',
-    analytics: 'https://sounder-analytics.frolickingpiggy.workers.dev'
-  };
 
   let _configCache = null;
   let _staticUsersCache = null;
@@ -47,45 +33,25 @@
 
   async function loadConfig() {
     if (_configCache) return _configCache;
-    try {
-      _configCache = await fetchJson('./data/config.json');
-    } catch (err) {
-      _configCache = {
-        site: { name: 'Sounder', publicBaseUrl: 'https://frolicking-piggy.github.io/Sounder/' },
-        workers: DEFAULT_WORKERS,
-        prices: { dominantUsd: 6.5, matriarchUsd: 8 },
-        tierWeights: { subordinate_hog: 1, dominant_hog: 2, matriarch: 3 },
-        defaultRotateIntervalSec: 7,
-        tiers: DEFAULT_TIERS,
-        categories: [
-          'Developer Tools',
-          'Business & Productivity',
-          'Design & Creative',
-          'Marketing & Growth',
-          'Payments & Finance',
-          'Shops & Retail',
-          'Food & Drink',
-          'Health & Wellness',
-          'Education & Courses',
-          'Home & Local Services',
-          'Art, Music & Writing',
-          'Photography & Video',
-          'Games & Apps'
-        ]
-      };
+    _configCache = await fetchJson('./data/config.json');
+    const workers = _configCache?.workers || {};
+    const prices = _configCache?.prices || {};
+    if (!_configCache?.site?.publicBaseUrl || !workers.accounts || !workers.paypal || !workers.razorpay || !workers.paddle || !workers.analytics || prices.dominantUsd == null || prices.matriarchUsd == null) {
+      _configCache = null;
+      throw new Error('data/config.json is missing required site settings.');
     }
-    _configCache.workers = { ...DEFAULT_WORKERS, ...(_configCache.workers || {}) };
     return _configCache;
   }
 
   function workerUrl(config, name) {
-    const cfg = config || _configCache || {};
-    return String((cfg.workers && cfg.workers[name]) || DEFAULT_WORKERS[name] || '').replace(/\/+$/, '');
+    const url = String(config?.workers?.[name] || '').trim();
+    if (!url) throw new Error('data/config.json is missing the ' + name + ' Worker URL.');
+    return url.replace(/\/+$/, '');
   }
 
   async function dashboardUrl(query) {
     const config = await loadConfig();
-    const base = String(config?.site?.publicBaseUrl || '').trim() || new URL('./', global.location.href).href;
+    const base = String(config.site.publicBaseUrl).trim();
     const url = new URL('dashboard.html', base.endsWith('/') ? base : base + '/');
     for (const [key, value] of Object.entries(query || {})) {
       if (value) url.searchParams.set(key, String(value));
@@ -537,7 +503,6 @@
     STORAGE_KEYS,
     VALID_TIERS,
     ALLOWED_LOGOS,
-    DEFAULT_WORKERS,
     loadConfig,
     loadStaticUsers,
     loadAllUsers,

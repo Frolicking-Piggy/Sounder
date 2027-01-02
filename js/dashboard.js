@@ -519,7 +519,7 @@
     }
 
     if (codeEl) {
-      const publicBase = configData?.site?.publicBaseUrl || new URL('./', global.location.href).href;
+      const publicBase = String(configData?.site?.publicBaseUrl || '').trim();
       const scriptUrl = new URL('js/widget.js', publicBase).href;
       const attrs = [
         `src="${scriptUrl}"`,
@@ -537,7 +537,7 @@
     }
     const mobileEl = document.getElementById('dash-mobile-embed-code');
     if (mobileEl && co) {
-      const publicBase = configData?.site?.publicBaseUrl || new URL('./', global.location.href).href;
+      const publicBase = String(configData?.site?.publicBaseUrl || '').trim();
       const mobileUrl = new URL('js/mobile-banner.js', publicBase).href;
       const packageAttr = co.packageName ? ` data-package="${co.packageName}"` : '';
       mobileEl.textContent = `<script src="${mobileUrl}" data-company="${co.slug}" data-username="${currentUser.username || currentUser.handle}" data-app="${co.appId || co.slug + '-app'}"${packageAttr} data-heartbeat-token="${currentUser.mobileHeartbeatToken || ''}" defer></script>`;
@@ -634,7 +634,7 @@
     Store.loadFx().then(fx => {
       const note = document.getElementById('billing-price-note');
       if (!note) return;
-      const prices = configData.prices || { dominantUsd: 6.5, matriarchUsd: 8 };
+      const prices = configData.prices;
       note.textContent = `Dominant Hogs ${Store.formatPrice(prices.dominantUsd, fx)}. Matriarchs ${Store.formatPrice(prices.matriarchUsd, fx)}.`;
     });
 

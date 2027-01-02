@@ -87,7 +87,13 @@ function localAccountsEnv() {
     SOUNDER_KV: memoryKv(),
     ENCRYPTION_KEY: stamp + '-enc',
     SESSION_SECRET: stamp + '-sess',
-    INTERNAL_SECRET: stamp + '-internal'
+    INTERNAL_SECRET: stamp + '-internal',
+    ALLOWED_ORIGINS: 'https://frolicking-piggy.github.io',
+    PUBLIC_SITE_URL: 'https://frolicking-piggy.github.io/Sounder/',
+    GITHUB_OWNER: 'Frolicking-Piggy',
+    GITHUB_REPO: 'Sounder',
+    CONTACT_TO_EMAIL: 'contact@example.test',
+    CONTACT_FROM_EMAIL: 'Sounder Contact <contact@example.test>'
   };
 }
 
@@ -199,9 +205,9 @@ async function run() {
   record('payment workers keep a daily scheduled reconcile', paste('sounder-paypal.js').includes('scheduled:') && paste('sounder-razorpay.js').includes('scheduled:') && paste('sounder-paddle.js').includes('scheduled:'));
   record('accounts schedule still runs the listed website check', paste('sounder-accounts.js').includes('scheduled:') && paste('sounder-accounts.js').includes('runBannerChecks'));
   record('accounts requests and schedule do not seed demo accounts', !paste('sounder-accounts.js').includes('await seedTestingAccounts(env)'));
-  record('payment return URLs use the Sounder dashboard path', paste('sounder-paypal.js').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html') && paste('sounder-paddle.js').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html') && paste('sounder-razorpay.js').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html'));
+  record('payment return URLs use the Sounder dashboard path', paste('sounder-paypal.js').includes("envText(env, 'PUBLIC_SITE_URL')") && paste('sounder-paddle.js').includes("envText(env, 'PUBLIC_SITE_URL')") && paste('sounder-razorpay.js').includes("envText(env, 'PUBLIC_SITE_URL')"));
   record('dashboard confirms a returned payment', read('js/dashboard.js').includes('Store.confirmCheckout') && read('js/paddle-checkout.js').includes('dashboard.html?paid=paddle'));
-  record('dashboard offers a confirmed downgrade', read('js/dashboard.js').includes('Switch to Dominant Hogs') && read('dashboard.html').includes('same payment method'));
+  record('dashboard offers a confirmed downgrade', read('js/dashboard.js').includes('Switch to Dominant Hogs') && read('dashboard.html').includes('payment method it already uses'));
   record('website banner loads only registered listings', !read('js/widget.js').includes('data/users/index.json') && read('js/widget.js').includes('/listings'));
   record('mobile banner loads only registered listings', !read('js/mobile-banner.js').includes('data/users/index.json') && read('js/mobile-banner.js').includes('/listings'));
   record('directory pool does not merge sample user files', !read('js/store.js').includes('loadStaticUsers()') || read('js/store.js').includes('return live.filter'));
@@ -239,8 +245,8 @@ async function run() {
   record('accounts new listings start subordinate', accountsSrc.includes("tier: 'subordinate_hog'"));
   record('accounts paid upgrade requires confirmation', accountsSrc.includes('Paid upgrades require confirmed payment.'));
   record('accounts password hashing stays within the Workers PBKDF2 limit', accountsSrc.includes('PBKDF2_ITERATIONS = 100000') && !accountsSrc.includes('PBKDF2_ITERATIONS = 120000'));
-  record('paypal sandbox default', paste('sounder-paypal.js').includes('https://api-m.sandbox.paypal.com'));
-  record('paddle sandbox default', paste('sounder-paddle.js').includes('https://sandbox-api.paddle.com'));
+  record('paypal api base comes from PAYPAL_API_BASE', paste('sounder-paypal.js').includes("envText(env, 'PAYPAL_API_BASE')") && !paste('sounder-paypal.js').includes('https://api-m.sandbox.paypal.com'));
+  record('paddle api base comes from PADDLE_API_BASE', paste('sounder-paddle.js').includes("envText(env, 'PADDLE_API_BASE')") && !paste('sounder-paddle.js').includes('https://sandbox-api.paddle.com'));
   record('razorpay talks to Razorpay API only', paste('sounder-razorpay.js').includes('https://api.razorpay.com/v1'));
   for (const file of ['sounder-paypal.js', 'sounder-razorpay.js', 'sounder-paddle.js']) {
     const src = paste(file);
@@ -286,7 +292,10 @@ async function run() {
   const analyticsEnv = {
     SOUNDER_DB: memoryDb(),
     ACCOUNTS_WORKER_URL: 'https://accounts.local',
-    PUBLIC_SITE_URL: 'https://pages.local/Sounder/'
+    PUBLIC_SITE_URL: 'https://pages.local/Sounder/',
+    ALLOWED_ORIGINS: 'https://frolicking-piggy.github.io',
+    GITHUB_OWNER: 'Frolicking-Piggy',
+    GITHUB_REPO: 'Sounder'
   };
   await withMockFetch(async (url) => {
     if (url === 'https://accounts.local/listings') {
@@ -639,29 +648,45 @@ async function run() {
     if (url.includes('/internal/set-tier')) return mockJson({ ok: true });
     return null;
   }, async () => {
+    const paymentEnv = {
+      ALLOWED_ORIGINS: 'https://frolicking-piggy.github.io',
+      PUBLIC_SITE_URL: 'https://frolicking-piggy.github.io/Sounder/',
+      ACCOUNTS_WORKER_URL: 'https://accounts.local',
+      GITHUB_OWNER: 'Frolicking-Piggy',
+      GITHUB_REPO: 'Sounder',
+      PAYPAL_API_BASE: 'https://paypal.local',
+      PAYPAL_WEBHOOK_ID: 'WH-LOCAL',
+      PAYPAL_PLAN_DOMINANT: 'P-LOCALDOMINANT0000000001',
+      PAYPAL_PLAN_MATRIARCH: 'P-LOCALMATRIARCH000000001',
+      PADDLE_API_BASE: 'https://paddle.local',
+      PRICE_DOMINANT_HOG: 'pri_local_dominant',
+      PRICE_MATRIARCH: 'pri_local_matriarch',
+      DOMINANT_HOG_PLAN: 'plan_local_dominant',
+      MATRIARCH_PLAN: 'plan_local_matriarch'
+    };
     for (const [name, worker] of [['paypal', paypalWorker], ['razorpay', razorpayWorker], ['paddle', paddleWorker]]) {
-      const health = await call(worker, {}, 'https://local/health');
+      const health = await call(worker, paymentEnv, 'https://local/health');
       record(`local ${name} health`, health.status === 200 && health.json?.ok === true);
-      const unsigned = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: 'dominant_hog' }));
+      const unsigned = await call(worker, paymentEnv, 'https://local/checkout', jsonReq({ tier: 'dominant_hog' }));
       record(`local ${name} checkout requires sign-in`, unsigned.status === 401);
-      const badAuth = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: 'matriarch' }, { Authorization: 'Bearer invalid' }));
+      const badAuth = await call(worker, paymentEnv, 'https://local/checkout', jsonReq({ tier: 'matriarch' }, { Authorization: 'Bearer invalid' }));
       record(`local ${name} checkout rejects invalid session`, badAuth.status === 401);
-      const unknown = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: 'gold' }, { Authorization: 'Bearer unpaid-session' }));
+      const unknown = await call(worker, paymentEnv, 'https://local/checkout', jsonReq({ tier: 'gold' }, { Authorization: 'Bearer unpaid-session' }));
       record(`local ${name} signed-in unknown tier does not start checkout`, unknown.status === 400 || unknown.status === 503, 'HTTP ' + unknown.status);
       record(`local ${name} unknown tier returns no checkout URL`, !unknown.json?.checkoutUrl);
-      const emptyTier = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: '' }, { Authorization: 'Bearer unpaid-session' }));
+      const emptyTier = await call(worker, paymentEnv, 'https://local/checkout', jsonReq({ tier: '' }, { Authorization: 'Bearer unpaid-session' }));
       record(`local ${name} empty tier does not charge`, emptyTier.status !== 200 || emptyTier.json?.downgraded === true);
-      const downgradeUnpaid = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: 'subordinate_hog', action: 'cancel' }, { Authorization: 'Bearer unpaid-session' }));
+      const downgradeUnpaid = await call(worker, paymentEnv, 'https://local/checkout', jsonReq({ tier: 'subordinate_hog', action: 'cancel' }, { Authorization: 'Bearer unpaid-session' }));
       record(`local ${name} unpaid cancel stays off a provider charge`, downgradeUnpaid.status === 200 && (downgradeUnpaid.json?.downgraded === true || downgradeUnpaid.json?.unchanged === true));
-      const rootHook = await call(worker, {}, 'https://local/', jsonReq({ probe: true }));
+      const rootHook = await call(worker, paymentEnv, 'https://local/', jsonReq({ probe: true }));
       record(`local ${name} webhook root does not accept unsigned payload`, rootHook.status === 401 || rootHook.status === 500);
-      const namedHook = await call(worker, {}, 'https://local/webhook', jsonReq({ probe: true }));
+      const namedHook = await call(worker, paymentEnv, 'https://local/webhook', jsonReq({ probe: true }));
       record(`local ${name} /webhook does not accept unsigned payload`, namedHook.status === 401 || namedHook.status === 500);
-      const emptyHook = await call(worker, {}, 'https://local/webhook', { method: 'POST', body: '' });
+      const emptyHook = await call(worker, paymentEnv, 'https://local/webhook', { method: 'POST', body: '' });
       record(`local ${name} empty webhook is not accepted`, emptyHook.status === 401 || emptyHook.status === 400 || emptyHook.status === 500);
-      const getHook = await call(worker, {}, 'https://local/webhook');
+      const getHook = await call(worker, paymentEnv, 'https://local/webhook');
       record(`local ${name} GET webhook is not a payment event`, getHook.status === 404 || getHook.status === 405);
-      const bogusSig = await call(worker, {}, 'https://local/webhook', jsonReq({ id: 'evt_probe', event_type: 'BILLING.SUBSCRIPTION.ACTIVATED' }, {
+      const bogusSig = await call(worker, paymentEnv, 'https://local/webhook', jsonReq({ id: 'evt_probe', event_type: 'BILLING.SUBSCRIPTION.ACTIVATED' }, {
         'paypal-transmission-sig': 'bogus',
         'x-razorpay-signature': 'bogus',
         'paddle-signature': 'bogus'

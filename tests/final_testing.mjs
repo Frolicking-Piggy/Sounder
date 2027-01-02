@@ -253,8 +253,8 @@ async function run() {
 
   const branchPaypal = fs.readFileSync(path.join(PASTE, 'sounder-paypal.js'), 'utf8');
   const branchPaddle = fs.readFileSync(path.join(PASTE, 'sounder-paddle.js'), 'utf8');
-  record('branch PayPal defaults to sandbox API', branchPaypal.includes('https://api-m.sandbox.paypal.com'));
-  record('branch Paddle defaults to sandbox API', branchPaddle.includes('https://sandbox-api.paddle.com'));
+  record('branch PayPal reads PAYPAL_API_BASE', branchPaypal.includes("envText(env, 'PAYPAL_API_BASE')") && !branchPaypal.includes('https://api-m.sandbox.paypal.com'));
+  record('branch Paddle reads PADDLE_API_BASE', branchPaddle.includes("envText(env, 'PADDLE_API_BASE')") && !branchPaddle.includes('https://sandbox-api.paddle.com'));
   record('dashboard payment buttons call signed-in checkout', fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Store.startCheckout(provider, tier, requestAction)'));
   record('dashboard confirms a returned payment', fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Store.confirmCheckout'));
 
