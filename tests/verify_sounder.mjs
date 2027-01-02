@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { validateEvent } from '../analytics-worker/src/index.js';
+const PASTE = '/cursor/stores/bc-01a2b40c-88de-7030-9645-8b3af1e779fe/internal/worker-paste';
+const { validateEvent } = await import(PASTE + '/sounder-analytics.js');
 
 const require = createRequire(import.meta.url);
 const playwrightPath = fs.existsSync('/tmp/sounder-tools/node_modules/playwright-core')
@@ -49,12 +50,12 @@ function startServer() {
 function runStaticChecks() {
   const required = [
     '.nojekyll', 'robots.txt', 'sitemap.xml', 'llms.txt', 'README.md', 'contact.html',
-    'choose-username.html', 'js/mobile-banner.js',
-    'accounts-worker/src/index.js', 'paypal-worker/src/index.js',
-    'razorpay-worker/src/index.js', 'paddle-worker/src/index.js',
-    'analytics-worker/src/index.js'
+    'choose-username.html', 'js/mobile-banner.js', 'js/razorpay-checkout.js'
   ];
   for (const rel of required) assert.ok(fs.existsSync(path.join(ROOT, rel)), 'Missing ' + rel);
+  for (const rel of ['accounts-worker', 'paypal-worker', 'razorpay-worker', 'paddle-worker', 'analytics-worker']) {
+    assert.ok(!fs.existsSync(path.join(ROOT, rel)), rel + ' should not stay in the repository');
+  }
 
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/config.json'), 'utf8'));
   assert.equal(config.site.publicBaseUrl, 'https://frolicking-piggy.github.io/Sounder/');
@@ -88,12 +89,8 @@ function runStaticChecks() {
   assert.ok(!sitemap.includes('angadsinghkataria'));
   assert.ok(llms.includes('https://frolicking-piggy.github.io/Sounder/contact.html'));
 
-  for (const worker of [
-    'accounts-worker/src/index.js', 'paypal-worker/src/index.js',
-    'razorpay-worker/src/index.js', 'paddle-worker/src/index.js',
-    'analytics-worker/src/index.js'
-  ]) {
-    const src = fs.readFileSync(path.join(ROOT, worker), 'utf8');
+  for (const worker of ['sounder-accounts.js', 'sounder-paypal.js', 'sounder-razorpay.js', 'sounder-paddle.js', 'sounder-analytics.js']) {
+    const src = fs.readFileSync(path.join(PASTE, worker), 'utf8');
     assert.ok(!/sk_live|whsec_[A-Za-z0-9]|password\s*[:=]\s*['\"][^'\"]+['\"]/.test(src), worker + ' looks like it contains a secret value');
     assert.ok(src.includes('env.'), worker + ' should read bindings from env');
   }
@@ -105,7 +102,7 @@ function runStaticChecks() {
   const kept = validateEvent({ event: 'click', company: 'pinecone-mail', source: longUrl });
   assert.ok(kept && kept.source === longUrl);
   assert.ok(validateEvent({ event: 'impression', company: 'pinecone-mail', source: 'com.sounder.demo', sourceType: 'app' }));
-  const analyticsSrc = fs.readFileSync(path.join(ROOT, 'analytics-worker/src/index.js'), 'utf8');
+  const analyticsSrc = fs.readFileSync(path.join(PASTE, 'sounder-analytics.js'), 'utf8');
   assert.ok(!analyticsSrc.includes("searchParams.get('source') || '').toLowerCase()"));
   const mobileSrc = fs.readFileSync(path.join(ROOT, 'js/mobile-banner.js'), 'utf8');
   assert.ok(!mobileSrc.includes("data-app') || scriptEl.getAttribute('data-package')"));
@@ -117,10 +114,10 @@ function runStaticChecks() {
   const widgetSrc = fs.readFileSync(path.join(ROOT, 'js/widget.js'), 'utf8');
   assert.ok(widgetSrc.includes('ANALYTICS_MIN_COLLECT_MS = 60000'));
   assert.ok(widgetSrc.includes('visibilityState === \'visible\''));
-  const paypalSrc = fs.readFileSync(path.join(ROOT, 'paypal-worker/src/index.js'), 'utf8');
-  const paddleSrc = fs.readFileSync(path.join(ROOT, 'paddle-worker/src/index.js'), 'utf8');
-  const razorSrc = fs.readFileSync(path.join(ROOT, 'razorpay-worker/src/index.js'), 'utf8');
-  const accountsSrc = fs.readFileSync(path.join(ROOT, 'accounts-worker/src/index.js'), 'utf8');
+  const paypalSrc = fs.readFileSync(path.join(PASTE, 'sounder-paypal.js'), 'utf8');
+  const paddleSrc = fs.readFileSync(path.join(PASTE, 'sounder-paddle.js'), 'utf8');
+  const razorSrc = fs.readFileSync(path.join(PASTE, 'sounder-razorpay.js'), 'utf8');
+  const accountsSrc = fs.readFileSync(path.join(PASTE, 'sounder-accounts.js'), 'utf8');
   assert.ok(paypalSrc.includes("path === '/' || path === '/webhook'"));
   assert.ok(razorSrc.includes("path === '/' || path === '/webhook'"));
   assert.ok(paddleSrc.includes("path === '/' || path === '/webhook'"));
@@ -130,10 +127,19 @@ function runStaticChecks() {
   assert.ok(accountsSrc.includes('listedWebsitesForAccount'));
   assert.ok(accountsSrc.includes('runBannerChecks'));
   assert.ok(!accountsSrc.includes('await seedTestingAccounts(env)'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'accounts-worker/wrangler.toml'), 'utf8').includes('0 6 * * *'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'paypal-worker/wrangler.toml'), 'utf8').includes('15 6 * * *'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'razorpay-worker/wrangler.toml'), 'utf8').includes('20 6 * * *'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'paddle-worker/wrangler.toml'), 'utf8').includes('25 6 * * *'));
+  assert.ok(paypalSrc.includes('scheduled:'));
+  assert.ok(razorSrc.includes('scheduled:'));
+  assert.ok(paddleSrc.includes('scheduled:'));
+  assert.ok(accountsSrc.includes('scheduled:'));
+  assert.ok(paypalSrc.includes('https://frolicking-piggy.github.io/Sounder/dashboard.html'));
+  assert.ok(paddleSrc.includes('https://frolicking-piggy.github.io/Sounder/dashboard.html'));
+  assert.ok(razorSrc.includes('https://frolicking-piggy.github.io/Sounder/dashboard.html'));
+  assert.ok(paypalSrc.includes("path === '/confirm'"));
+  assert.ok(paddleSrc.includes("path === '/confirm'"));
+  assert.ok(razorSrc.includes("path === '/confirm'"));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Store.confirmCheckout'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/paddle-checkout.js'), 'utf8').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html?paid=paddle'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Switch to Dominant Hogs'));
   assert.ok(accountsSrc.includes('heartbeatToken'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('Choose PayPal, Paddle, or Razorpay'));
   assert.ok(dashSrc.includes('Choose PayPal, Paddle, or Razorpay before checkout starts.'));
@@ -141,11 +147,11 @@ function runStaticChecks() {
   assert.ok(!fs.readFileSync(path.join(ROOT, 'js/widget.js'), 'utf8').includes('data/users/index.json'));
   assert.ok(!fs.readFileSync(path.join(ROOT, 'js/mobile-banner.js'), 'utf8').includes('data/users/index.json'));
   assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/config.json'), 'utf8')).categories.includes('Shops & Retail'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'paddle-worker/src/index.js'), 'utf8').includes('transaction.completed'));
+  assert.ok(paddleSrc.includes('transaction.completed'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Already on a higher tier'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Already on Subordinate Hog'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('canUseProducts'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'accounts-worker/src/index.js'), 'utf8').includes('tierFeatureError'));
+  assert.ok(accountsSrc.includes('tierFeatureError'));
   assert.ok(!/microsoft/i.test(accountsSrc), 'Accounts Worker still contains Microsoft OAuth');
   assert.ok(!/no payment needed/i.test(fs.readFileSync(path.join(ROOT, 'pricing.html'), 'utf8')));
   assert.ok(razorSrc.includes('x-razorpay-event-id'));

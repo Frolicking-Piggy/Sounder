@@ -292,6 +292,13 @@
     });
   }
 
+  async function confirmCheckout(provider, details) {
+    return workerFetch(provider, '/confirm', {
+      method: 'POST',
+      body: JSON.stringify(details || {})
+    });
+  }
+
   async function loadFx() {
     try {
       const data = await workerFetch('accounts', '/fx', { method: 'GET' });
@@ -515,6 +522,7 @@
     setFounderTier,
     chooseUsername,
     startCheckout,
+    confirmCheckout,
     loadFx,
     formatPrice,
     oauthStartUrl,

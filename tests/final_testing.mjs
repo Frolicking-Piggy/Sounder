@@ -4,7 +4,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateEvent } from '../analytics-worker/src/index.js';
+const PASTE = '/cursor/stores/bc-01a2b40c-88de-7030-9645-8b3af1e779fe/internal/worker-paste';
+const { validateEvent } = await import(PASTE + '/sounder-analytics.js');
 
 const ROOT = process.cwd();
 const ACCOUNTS = 'https://sounder-accounts.frolickingpiggy.workers.dev';
@@ -56,7 +57,7 @@ async function run() {
   const microsoft = await req(ACCOUNTS + '/oauth/microsoft', { redirect: 'manual' });
   record('Microsoft OAuth is not offered by live Worker yet or already removed', microsoft.status === 400 || microsoft.status === 404 || microsoft.status === 503, `HTTP ${microsoft.status}`);
 
-  const branchAccounts = fs.readFileSync(path.join(ROOT, 'accounts-worker/src/index.js'), 'utf8');
+  const branchAccounts = fs.readFileSync(path.join(PASTE, 'sounder-accounts.js'), 'utf8');
   record('branch Accounts Worker has no Microsoft OAuth', !/microsoft/i.test(branchAccounts));
   record('branch login has Google and GitHub only', (() => {
     const html = fs.readFileSync(path.join(ROOT, 'login.html'), 'utf8');
@@ -250,11 +251,12 @@ async function run() {
     record(name + ' webhook root rejects invalid signature', hook.status === 401, `HTTP ${hook.status}`);
   }
 
-  const branchPaypal = fs.readFileSync(path.join(ROOT, 'paypal-worker/src/index.js'), 'utf8');
-  const branchPaddle = fs.readFileSync(path.join(ROOT, 'paddle-worker/src/index.js'), 'utf8');
+  const branchPaypal = fs.readFileSync(path.join(PASTE, 'sounder-paypal.js'), 'utf8');
+  const branchPaddle = fs.readFileSync(path.join(PASTE, 'sounder-paddle.js'), 'utf8');
   record('branch PayPal defaults to sandbox API', branchPaypal.includes('https://api-m.sandbox.paypal.com'));
   record('branch Paddle defaults to sandbox API', branchPaddle.includes('https://sandbox-api.paddle.com'));
-  record('dashboard payment buttons call signed-in checkout', fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes("Store.startCheckout(provider, tier, action)"));
+  record('dashboard payment buttons call signed-in checkout', fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Store.startCheckout(provider, tier, requestAction)'));
+  record('dashboard confirms a returned payment', fs.readFileSync(path.join(ROOT, 'js/dashboard.js'), 'utf8').includes('Store.confirmCheckout'));
 
   const passed = results.filter(r => r.ok).length;
   const failed = results.filter(r => !r.ok);

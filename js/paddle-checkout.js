@@ -78,7 +78,12 @@
     if (!transactionId) return { ok: false, configured: true, message: 'Paddle did not return a checkout transaction.' };
     const email = String(options?.email || '').trim();
     const username = String(options?.username || '').trim();
-    const payload = { transactionId };
+    const payload = {
+      transactionId,
+      settings: {
+        successUrl: 'https://frolicking-piggy.github.io/Sounder/dashboard.html?paid=paddle'
+      }
+    };
     if (email) payload.customer = { email };
     if (username) payload.customData = { username, sounder_username: username };
     global.Paddle.Checkout.open(payload);

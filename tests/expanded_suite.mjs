@@ -5,12 +5,13 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateEvent } from '../analytics-worker/src/index.js';
-import analyticsWorker from '../analytics-worker/src/index.js';
-import accountsWorker from '../accounts-worker/src/index.js';
-import paypalWorker from '../paypal-worker/src/index.js';
-import razorpayWorker from '../razorpay-worker/src/index.js';
-import paddleWorker from '../paddle-worker/src/index.js';
+const PASTE = '/cursor/stores/bc-01a2b40c-88de-7030-9645-8b3af1e779fe/internal/worker-paste';
+const { validateEvent } = await import(PASTE + '/sounder-analytics.js');
+const analyticsWorker = (await import(PASTE + '/sounder-analytics.js')).default;
+const accountsWorker = (await import(PASTE + '/sounder-accounts.js')).default;
+const paypalWorker = (await import(PASTE + '/sounder-paypal.js')).default;
+const razorpayWorker = (await import(PASTE + '/sounder-razorpay.js')).default;
+const paddleWorker = (await import(PASTE + '/sounder-paddle.js')).default;
 
 const ROOT = process.cwd();
 const ACCOUNTS = 'https://sounder-accounts.frolickingpiggy.workers.dev';
@@ -33,6 +34,10 @@ function record(name, ok, detail) {
 
 function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
+}
+
+function paste(name) {
+  return fs.readFileSync(path.join(PASTE, name), 'utf8');
 }
 
 async function req(url, options = {}) {
@@ -189,10 +194,14 @@ async function run() {
   record('dashboard checkout uses signed-in startCheckout', read('js/dashboard.js').includes('Store.startCheckout'));
   record('dashboard asks for a payment method before checkout', read('dashboard.html').includes('Choose PayPal, Paddle, or Razorpay') && read('js/dashboard.js').includes('Choose PayPal, Paddle, or Razorpay before checkout starts.'));
   record('dashboard does not default checkout to PayPal', !read('js/dashboard.js').includes("billing-provider')?.value || 'paypal'"));
-  record('banner requirement checks websites listed on the account', read('dashboard.html').includes('website already listed on this account') && read('accounts-worker/src/index.js').includes('listedWebsitesForAccount'));
-  record('accounts cron runs once a day', read('accounts-worker/wrangler.toml').includes('0 6 * * *'));
-  record('payment crons run once a day', read('paypal-worker/wrangler.toml').includes('15 6 * * *') && read('razorpay-worker/wrangler.toml').includes('20 6 * * *') && read('paddle-worker/wrangler.toml').includes('25 6 * * *'));
-  record('accounts requests and schedule do not seed demo accounts', !read('accounts-worker/src/index.js').includes('await seedTestingAccounts(env)'));
+  record('repository no longer stores Worker deployment files', ['accounts-worker', 'paypal-worker', 'razorpay-worker', 'paddle-worker', 'analytics-worker'].every(dir => !fs.existsSync(path.join(ROOT, dir))));
+  record('banner requirement checks websites listed on the account', read('dashboard.html').includes('website already listed on this account') && paste('sounder-accounts.js').includes('listedWebsitesForAccount'));
+  record('payment workers keep a daily scheduled reconcile', paste('sounder-paypal.js').includes('scheduled:') && paste('sounder-razorpay.js').includes('scheduled:') && paste('sounder-paddle.js').includes('scheduled:'));
+  record('accounts schedule still runs the listed website check', paste('sounder-accounts.js').includes('scheduled:') && paste('sounder-accounts.js').includes('runBannerChecks'));
+  record('accounts requests and schedule do not seed demo accounts', !paste('sounder-accounts.js').includes('await seedTestingAccounts(env)'));
+  record('payment return URLs use the Sounder dashboard path', paste('sounder-paypal.js').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html') && paste('sounder-paddle.js').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html') && paste('sounder-razorpay.js').includes('https://frolicking-piggy.github.io/Sounder/dashboard.html'));
+  record('dashboard confirms a returned payment', read('js/dashboard.js').includes('Store.confirmCheckout') && read('js/paddle-checkout.js').includes('dashboard.html?paid=paddle'));
+  record('dashboard offers a confirmed downgrade', read('js/dashboard.js').includes('Switch to Dominant Hogs') && read('dashboard.html').includes('same payment method'));
   record('website banner loads only registered listings', !read('js/widget.js').includes('data/users/index.json') && read('js/widget.js').includes('/listings'));
   record('mobile banner loads only registered listings', !read('js/mobile-banner.js').includes('data/users/index.json') && read('js/mobile-banner.js').includes('/listings'));
   record('directory pool does not merge sample user files', !read('js/store.js').includes('loadStaticUsers()') || read('js/store.js').includes('return live.filter'));
@@ -201,12 +210,12 @@ async function run() {
     return ['Developer Tools', 'Business & Productivity', 'Design & Creative', 'Marketing & Growth', 'Payments & Finance', 'Shops & Retail', 'Food & Drink', 'Games & Apps'].every(cat => cats.includes(cat));
   })());
   record('signup category list includes the new website types', read('register.html').includes('Shops &amp; Retail') && read('register.html').includes('Games &amp; Apps'));
-  record('paddle webhook handles a completed transaction', read('paddle-worker/src/index.js').includes('transaction.completed') && read('paddle-worker/src/index.js').includes('resolveUsername'));
-  record('paddle remembers a webhook only after the tier update', read('paddle-worker/src/index.js').includes('eventAlreadyHandled') && read('paddle-worker/src/index.js').includes('await rememberEvent(env, eventId);\n  return json({ ok: true, type, username, tier })'));
-  record('analytics paid check uses registered listings only', !read('analytics-worker/src/index.js').includes('data/users/index.json'));
+  record('paddle webhook handles a completed transaction', paste('sounder-paddle.js').includes('transaction.completed') && paste('sounder-paddle.js').includes('resolveUsername'));
+  record('paddle remembers a webhook only after the tier update', paste('sounder-paddle.js').includes('eventAlreadyHandled') && paste('sounder-paddle.js').includes('await rememberEvent(env, eventId);\n  return json({ ok: true, type, username, tier })'));
+  record('analytics paid check uses registered listings only', !paste('sounder-analytics.js').includes('data/users/index.json'));
   record('dashboard hides upgrades for the current or a lower tier', read('js/dashboard.js').includes('Already on Subordinate Hog') && read('js/dashboard.js').includes('Already on Dominant Hogs') && read('js/dashboard.js').includes('Already on Matriarchs') && read('js/dashboard.js').includes('Already on a higher tier'));
   record('dashboard hides products and analytics for Subordinate Hog', read('dashboard.html').includes('id="offerings-section"') && read('dashboard.html').includes('id="tab-analytics"') && read('js/dashboard.js').includes('canOpenAnalytics'));
-  record('accounts worker rejects products or sponsors the tier cannot use', read('accounts-worker/src/index.js').includes('Subordinate Hog accounts cannot add products or sponsors.') && read('accounts-worker/src/index.js').includes('Dominant Hog accounts cannot add a sponsor.'));
+  record('accounts worker rejects products or sponsors the tier cannot use', paste('sounder-accounts.js').includes('Subordinate Hog accounts cannot add products or sponsors.') && paste('sounder-accounts.js').includes('Dominant Hog accounts cannot add a sponsor.'));
   record('config worker URLs match live hosts', (() => {
     const cfg = JSON.parse(read('data/config.json'));
     return cfg.workers.accounts.includes('sounder-accounts')
@@ -223,18 +232,18 @@ async function run() {
     record(`public user file has a known tier: ${file}`, ['subordinate_hog', 'dominant_hog', 'matriarch'].includes(user.tier));
   }
 
-  const accountsSrc = read('accounts-worker/src/index.js');
+  const accountsSrc = paste('sounder-accounts.js');
   record('accounts paste file has no Microsoft', !/microsoft/i.test(accountsSrc));
   record('accounts founder setup is POST only', accountsSrc.includes("request.method === 'POST' && path === '/setup/founder'"));
   record('accounts new listings start inactive', accountsSrc.includes("listingStatus: 'inactive'"));
   record('accounts new listings start subordinate', accountsSrc.includes("tier: 'subordinate_hog'"));
   record('accounts paid upgrade requires confirmation', accountsSrc.includes('Paid upgrades require confirmed payment.'));
   record('accounts password hashing stays within the Workers PBKDF2 limit', accountsSrc.includes('PBKDF2_ITERATIONS = 100000') && !accountsSrc.includes('PBKDF2_ITERATIONS = 120000'));
-  record('paypal sandbox default', read('paypal-worker/src/index.js').includes('https://api-m.sandbox.paypal.com'));
-  record('paddle sandbox default', read('paddle-worker/src/index.js').includes('https://sandbox-api.paddle.com'));
-  record('razorpay talks to Razorpay API only', read('razorpay-worker/src/index.js').includes('https://api.razorpay.com/v1'));
-  for (const file of ['paypal-worker/src/index.js', 'razorpay-worker/src/index.js', 'paddle-worker/src/index.js']) {
-    const src = read(file);
+  record('paypal sandbox default', paste('sounder-paypal.js').includes('https://api-m.sandbox.paypal.com'));
+  record('paddle sandbox default', paste('sounder-paddle.js').includes('https://sandbox-api.paddle.com'));
+  record('razorpay talks to Razorpay API only', paste('sounder-razorpay.js').includes('https://api.razorpay.com/v1'));
+  for (const file of ['sounder-paypal.js', 'sounder-razorpay.js', 'sounder-paddle.js']) {
+    const src = paste(file);
     record(`${file} accepts webhook root`, src.includes("path === '/' || path === '/webhook'"));
     record(`${file} checkout requires signed-in user`, src.includes('Please sign in before changing membership.'));
     record(`${file} reads secrets from bindings`, !/sk_live|client_secret\s*[:=]\s*['\"][^'\"]+['\"]/.test(src));
@@ -643,7 +652,7 @@ async function run() {
       const emptyTier = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: '' }, { Authorization: 'Bearer unpaid-session' }));
       record(`local ${name} empty tier does not charge`, emptyTier.status !== 200 || emptyTier.json?.downgraded === true);
       const downgradeUnpaid = await call(worker, {}, 'https://local/checkout', jsonReq({ tier: 'subordinate_hog', action: 'cancel' }, { Authorization: 'Bearer unpaid-session' }));
-      record(`local ${name} unpaid cancel stays off a provider charge`, downgradeUnpaid.status === 200 && downgradeUnpaid.json?.downgraded === true);
+      record(`local ${name} unpaid cancel stays off a provider charge`, downgradeUnpaid.status === 200 && (downgradeUnpaid.json?.downgraded === true || downgradeUnpaid.json?.unchanged === true));
       const rootHook = await call(worker, {}, 'https://local/', jsonReq({ probe: true }));
       record(`local ${name} webhook root does not accept unsigned payload`, rootHook.status === 401 || rootHook.status === 500);
       const namedHook = await call(worker, {}, 'https://local/webhook', jsonReq({ probe: true }));

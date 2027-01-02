@@ -587,7 +587,7 @@
     if (domCheckoutBtn) {
       domCheckoutBtn.href = '#upgrade-dominant';
       domCheckoutBtn.hidden = false;
-      setTierActionButton(domCheckoutBtn, 'dominant_hog', verifiedRank, 'Upgrade to Dominant Hogs →');
+      setTierActionButton(domCheckoutBtn, 'dominant_hog', verifiedRank, verifiedRank > 2 ? 'Switch to Dominant Hogs' : 'Upgrade to Dominant Hogs →');
     }
     if (matCheckoutBtn) {
       matCheckoutBtn.href = '#upgrade-matriarch';
@@ -596,7 +596,7 @@
     }
 
     if (noticeEl) {
-      noticeEl.innerHTML = '<strong>Membership changes stay in your account.</strong> Choose PayPal, Paddle, or Razorpay before checkout starts. The selected payment method is the one that opens. Your pack rank changes only after the payment platform confirms the matching subscription request.';
+      noticeEl.innerHTML = '<strong>Membership changes stay in your account.</strong> Choose PayPal, Paddle, or Razorpay before checkout starts. The selected payment method is the one that opens. A downgrade uses that same payment method: Matriarchs to Dominant Hogs updates the subscription, and Subordinate Hog cancels it. Your pack rank changes only after the payment platform confirms the matching subscription request.';
     }
     const founderBox = document.getElementById('founder-tier-switch');
     if (founderBox) founderBox.hidden = !currentUser.founder;
@@ -610,7 +610,7 @@
     document.querySelectorAll('[data-preview-tier]').forEach(btn => {
       const t = btn.getAttribute('data-preview-tier');
       const shortName = t === 'matriarch' ? 'Matriarchs (3×)' : t === 'dominant_hog' ? 'Dominant Hogs (2×)' : 'Subordinate Hog (1×)';
-      const blocked = tierRank(t) <= verifiedRank;
+      const blocked = tierRank(t) === verifiedRank;
       btn.classList.toggle('btn-primary', false);
       btn.classList.toggle('btn-ghost', true);
       btn.disabled = blocked;
@@ -634,11 +634,13 @@
   }
 
   function setTierActionButton(btn, tier, verifiedRank, availableLabel) {
-    const blocked = tierRank(tier) <= verifiedRank;
+    const blocked = tierRank(tier) === verifiedRank;
     btn.textContent = blocked ? tierAlreadyLabel(tier, verifiedRank) : availableLabel;
     btn.setAttribute('aria-disabled', blocked ? 'true' : 'false');
     if (btn.tagName === 'BUTTON') btn.disabled = blocked;
-    btn.classList.toggle('btn-ghost', blocked);
+    btn.classList.toggle('btn-ghost', blocked || tierRank(tier) < verifiedRank);
+    btn.classList.toggle('btn-coral', !blocked && tier === 'dominant_hog' && tierRank(tier) > verifiedRank);
+    btn.classList.toggle('btn-gold', !blocked && tier === 'matriarch');
   }
 
   /* ================= Account-Level & Individual Business Analytics + Visual Charts ================= */
@@ -1155,25 +1157,33 @@
       const provider = String(document.getElementById('billing-provider')?.value || '').trim();
       return ['paypal', 'paddle', 'razorpay'].includes(provider) ? provider : '';
     }
+    function savedPaymentProvider() {
+      const saved = String(verifiedUserRecord?.payment?.provider || currentUser?.payment?.provider || '').trim();
+      return ['paypal', 'paddle', 'razorpay'].includes(saved) ? saved : '';
+    }
     async function beginCheckout(tier, action) {
       const verifiedTier = verifiedUserRecord?.tier || currentUser?.tier || 'subordinate_hog';
-      if (action !== 'cancel' && tierRank(tier) <= tierRank(verifiedTier)) {
-        showToast(tierAlreadyLabel(tier, tierRank(verifiedTier)) + '.', 'info');
+      const verifiedRank = tierRank(verifiedTier);
+      const targetRank = tierRank(tier);
+      if (targetRank === verifiedRank) {
+        showToast(tierAlreadyLabel(tier, verifiedRank) + '.', 'info');
         return;
       }
+      const lowering = targetRank < verifiedRank;
+      const requestAction = lowering ? (tier === 'subordinate_hog' ? 'cancel' : 'downgrade') : (action || 'subscribe');
       let provider = selectedCheckoutProvider();
-      if (!provider && action === 'cancel') {
-        const saved = String(currentUser?.payment?.provider || '').trim();
-        provider = ['paypal', 'paddle', 'razorpay'].includes(saved) ? saved : '';
+      if (lowering) {
+        const saved = savedPaymentProvider();
+        if (saved) provider = saved;
       }
       if (!provider) {
-        showToast('Choose PayPal, Paddle, or Razorpay before checkout starts.', 'info');
+        showToast(lowering ? 'This account has no saved payment method to update or cancel.' : 'Choose PayPal, Paddle, or Razorpay before checkout starts.', 'info');
         document.getElementById('billing-provider')?.focus();
         return;
       }
       try {
-        const res = await Store.startCheckout(provider, tier, action);
-        if (provider === 'paddle') {
+        const res = await Store.startCheckout(provider, tier, requestAction);
+        if (provider === 'paddle' && res.checkoutUrl) {
           const paddleNote = document.getElementById('paddle-checkout-note');
           const config = await Store.loadConfig();
           const token = String(config?.paddle?.clientToken || '').trim();
@@ -1196,6 +1206,14 @@
             return;
           }
         }
+        if (provider === 'razorpay' && res.subscriptionId && res.keyId && global.SounderRazorpay) {
+          const opened = await global.SounderRazorpay.openCheckout({
+            keyId: res.keyId,
+            subscriptionId: res.subscriptionId
+          });
+          if (!opened.ok) showToast(opened.message || 'Could not open Razorpay checkout.', 'error');
+          return;
+        }
         if (res.checkoutUrl) {
           global.location.href = res.checkoutUrl;
           return;
@@ -1203,7 +1221,7 @@
         currentUser = await Store.getCurrentUser();
         verifiedUserRecord = currentUser;
         syncAllViews();
-        showToast(action === 'cancel' ? 'Your membership is now Subordinate Hog.' : 'Membership updated.', 'success');
+        showToast(lowering ? 'Your membership was updated after the payment method confirmed it.' : 'Membership updated.', 'success');
       } catch (err) {
         showToast(err.message || 'Could not start the payment request.', 'error');
       }
@@ -1259,23 +1277,40 @@
     } else if (global.SounderPaddle) {
       await global.SounderPaddle.openPaymentLinkCheckout();
     }
-    async function refreshMembershipAfterPaddle() {
-      showToast('Paddle payment received. Checking your verified membership…', 'info');
+    async function confirmReturnedPayment(provider, details) {
+      showToast('Checking the completed payment with ' + provider + '…', 'info');
       for (let attempt = 0; attempt < 6; attempt++) {
-        currentUser = await Store.getCurrentUser();
-        verifiedUserRecord = currentUser;
-        syncAllViews();
-        if (currentUser && (currentUser.tier === 'dominant_hog' || currentUser.tier === 'matriarch' || currentUser.founder)) {
-          showToast('Your verified membership is updated.', 'success');
-          return;
+        try {
+          const confirmed = await Store.confirmCheckout(provider, details || {});
+          currentUser = await Store.getCurrentUser();
+          verifiedUserRecord = currentUser;
+          syncAllViews();
+          if (confirmed?.confirmed || (currentUser && confirmed?.tier && currentUser.tier === confirmed.tier && !confirmed.pending)) {
+            showToast('Your verified membership is updated.', 'success');
+            return;
+          }
+        } catch (err) {
+          if (attempt === 5) showToast(err.message || 'The payment is complete, and the membership is still updating.', 'warn');
         }
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
     }
     global.addEventListener('sounder:paddle-checkout', (event) => {
-      if (event.detail?.name === 'checkout.completed') refreshMembershipAfterPaddle();
+      if (event.detail?.name === 'checkout.completed') {
+        const transactionId = event.detail?.data?.transaction_id || event.detail?.data?.id || urlParams.get('_ptxn') || '';
+        confirmReturnedPayment('paddle', { transactionId });
+      }
     });
-    if (urlParams.get('paid') === 'paddle') await refreshMembershipAfterPaddle();
+    const paidProvider = urlParams.get('paid');
+    const returnedSubscription = urlParams.get('subscription_id') || '';
+    const returnedTransaction = urlParams.get('_ptxn') || '';
+    if (paidProvider === 'paypal' || returnedSubscription.startsWith('I-') || urlParams.get('ba_token')) {
+      await confirmReturnedPayment('paypal', { subscriptionId: returnedSubscription });
+    } else if (paidProvider === 'paddle' || returnedTransaction) {
+      await confirmReturnedPayment('paddle', { transactionId: returnedTransaction });
+    } else if (paidProvider === 'razorpay') {
+      await confirmReturnedPayment('razorpay', { subscriptionId: returnedSubscription });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
