@@ -539,7 +539,7 @@
     el.className = active ? 'alert alert-success' : 'alert alert-warn';
     el.textContent = active
       ? 'Your Subordinate Hog account is active. Keep the Sounder banner on your website or mobile app so partner listings continue.'
-      : 'Your Subordinate Hog account is inactive. Use the mobile banner, or upgrade, to become active again. The account is not marked inactive by a website banner check.';
+      : 'Your Subordinate Hog account is inactive because the Sounder banner was not found on a website listed on this account. Add the website script or the mobile banner to become active again.';
   }
 
   function renderBilling() {

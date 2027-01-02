@@ -189,8 +189,10 @@ async function run() {
   record('dashboard checkout uses signed-in startCheckout', read('js/dashboard.js').includes('Store.startCheckout'));
   record('dashboard asks for a payment method before checkout', read('dashboard.html').includes('Choose PayPal, Paddle, or Razorpay') && read('js/dashboard.js').includes('Choose PayPal, Paddle, or Razorpay before checkout starts.'));
   record('dashboard does not default checkout to PayPal', !read('js/dashboard.js').includes("billing-provider')?.value || 'paypal'"));
-  record('accounts worker does not fetch websites to check the banner', !read('accounts-worker/src/index.js').includes('checkWebsiteBanner') && !read('accounts-worker/src/index.js').includes('runBannerChecks'));
-  record('accounts worker has no cron trigger', !read('accounts-worker/wrangler.toml').includes('crons'));
+  record('banner requirement checks websites listed on the account', read('dashboard.html').includes('website already listed on this account') && read('accounts-worker/src/index.js').includes('listedWebsitesForAccount'));
+  record('accounts cron runs once a day', read('accounts-worker/wrangler.toml').includes('0 6 * * *'));
+  record('payment crons run once a day', read('paypal-worker/wrangler.toml').includes('15 6 * * *') && read('razorpay-worker/wrangler.toml').includes('20 6 * * *') && read('paddle-worker/wrangler.toml').includes('25 6 * * *'));
+  record('accounts requests and schedule do not seed demo accounts', !read('accounts-worker/src/index.js').includes('await seedTestingAccounts(env)'));
   record('website banner loads only registered listings', !read('js/widget.js').includes('data/users/index.json') && read('js/widget.js').includes('/listings'));
   record('mobile banner loads only registered listings', !read('js/mobile-banner.js').includes('data/users/index.json') && read('js/mobile-banner.js').includes('/listings'));
   record('directory pool does not merge sample user files', !read('js/store.js').includes('loadStaticUsers()') || read('js/store.js').includes('return live.filter'));
@@ -535,16 +537,51 @@ async function run() {
       ]
     })
   });
+  const requestFetches = [];
+  await withMockFetch(async (url) => {
+    requestFetches.push(new URL(url).hostname.replace(/^www\./i, ''));
+    return new Response('missing', { status: 404 });
+  }, async () => {
+    await call(accountsWorker, bannerEnv, 'https://local/health');
+    await call(accountsWorker, bannerEnv, 'https://local/me', { headers: bannerAuth });
+  });
+  record('ordinary accounts requests do not fetch listed websites', requestFetches.length === 0, requestFetches.join(','));
   const fetchedHosts = [];
   await withMockFetch(async (url) => {
-    fetchedHosts.push(new URL(url).hostname.replace(/^www\./i, ''));
+    const host = new URL(url).hostname.replace(/^www\./i, '');
+    fetchedHosts.push(host);
+    if (host === 'listed.example') {
+      return new Response('<script src="https://frolicking-piggy.github.io/Sounder/js/widget.js" data-company="listed-shop"></script>', { status: 200 });
+    }
+    if (host === 'second-listed.example') {
+      return new Response('<html><body>No Sounder banner here.</body></html>', { status: 200 });
+    }
+    if (host === 'other-site.example') {
+      return new Response('<html><body>Some other site with no banner.</body></html>', { status: 200 });
+    }
     return new Response('missing', { status: 404 });
   }, async () => {
     await accountsWorker.scheduled({}, bannerEnv);
   });
   const bannerMe = await call(accountsWorker, bannerEnv, 'https://local/me', { headers: bannerAuth });
-  record('scheduled accounts job does not fetch listed websites', fetchedHosts.length === 0, fetchedHosts.join(','));
-  record('scheduled accounts job does not mark a Subordinate Hog inactive', bannerMe.json?.user?.listingStatus === 'inactive' && bannerMe.json?.user?.tier === 'subordinate_hog', 'status=' + (bannerMe.json?.user?.listingStatus || ''));
+  record('banner check fetches only websites listed on the account', fetchedHosts.every(host => host === 'listed.example' || host === 'second-listed.example') && fetchedHosts.includes('listed.example'), fetchedHosts.join(','));
+  record('missing banner on another listed site does not inactivate when one listed site has the banner', bannerMe.json?.user?.listingStatus === 'active' && bannerMe.json?.user?.websiteBannerOk === true);
+  record('banner check does not fetch an unlisted site', !fetchedHosts.includes('other-site.example'));
+
+  const missingEnv = localAccountsEnv();
+  const missingUser = await call(accountsWorker, missingEnv, 'https://local/register', jsonReq({
+    name: 'Missing Banner',
+    username: 'missing banner',
+    email: 'missing.banner@sounder.test',
+    password: 'BannerPass1',
+    firstCompany: { name: 'Missing Shop', url: 'https://missing-listed.example/', category: 'Business & Productivity', tagline: 'Missing shop.' }
+  }));
+  const missingAuth = { Authorization: 'Bearer ' + (missingUser.json?.token || '') };
+  await withMockFetch(async () => new Response('<html><body>No Sounder banner here.</body></html>', { status: 200 }), async () => {
+    await accountsWorker.scheduled({}, missingEnv);
+  });
+  const missingMe = await call(accountsWorker, missingEnv, 'https://local/me', { headers: missingAuth });
+  record('listed website without the banner marks a Subordinate Hog inactive', missingMe.json?.user?.listingStatus === 'inactive' && missingMe.json?.user?.websiteBannerOk === false);
 
   const redirectEnv = localAccountsEnv();
   const redirectUser = await call(accountsWorker, redirectEnv, 'https://local/register', jsonReq({
@@ -558,17 +595,20 @@ async function run() {
   await call(accountsWorker, redirectEnv, 'https://local/banner/mobile-heartbeat', jsonReq({ username: 'redirect tester' }, redirectAuth));
   const redirectActive = await call(accountsWorker, redirectEnv, 'https://local/me', { headers: redirectAuth });
   record('redirect test account starts active after heartbeat', redirectActive.json?.user?.listingStatus === 'active');
-  const redirectFetches = [];
   await withMockFetch(async (url) => {
-    redirectFetches.push(url);
+    const host = new URL(url).hostname.replace(/^www\./i, '');
+    if (host === 'redirect-listed.example') {
+      const landed = new Response('<html><body>Other site has no banner.</body></html>', { status: 200 });
+      Object.defineProperty(landed, 'url', { value: 'https://other-site.example/landing' });
+      return landed;
+    }
     return new Response('missing', { status: 404 });
   }, async () => {
     await accountsWorker.scheduled({}, redirectEnv);
     await accountsWorker.scheduled({}, redirectEnv);
   });
   const redirectMe = await call(accountsWorker, redirectEnv, 'https://local/me', { headers: redirectAuth });
-  record('scheduled accounts job does not fetch a listed website after heartbeat', redirectFetches.length === 0, redirectFetches.join(','));
-  record('scheduled accounts job leaves a heartbeat-active account active', redirectMe.json?.user?.listingStatus === 'active', 'status=' + (redirectMe.json?.user?.listingStatus || ''));
+  record('redirect onto another site does not mark the account inactive', redirectMe.json?.user?.listingStatus === 'active', 'status=' + (redirectMe.json?.user?.listingStatus || ''));
 
   const paymentUsers = {
     unpaid: { username: 'suite tester', email: 'suite.tester@sounder.test', tier: 'subordinate_hog', payment: null },

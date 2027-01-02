@@ -6,6 +6,9 @@ compatibility_date = "2026-12-01"
 binding = "SOUNDER_KV"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
+[triggers]
+crons = ["0 6 * * *"]
+
 [vars]
 GITHUB_OWNER = "Frolicking-Piggy"
 GITHUB_REPO = "Sounder"

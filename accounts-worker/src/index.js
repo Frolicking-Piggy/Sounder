@@ -404,6 +404,103 @@ async function seedTestingAccounts(env) {
   }
 }
 
+function listedWebsiteHost(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function listedWebsitesForAccount(user) {
+  const listed = [];
+  for (const co of user?.companies || []) {
+    const url = String(co?.url || '').trim();
+    if (!/^https?:\/\//i.test(url)) continue;
+    listed.push({ url, slug: String(co?.slug || '').trim() });
+  }
+  return listed;
+}
+
+function htmlPageLooksLikeBanner(html, slug) {
+  const text = String(html || '').toLowerCase();
+  if (!text) return false;
+  const hasBannerScript = text.includes('widget.js') || text.includes('mobile-banner.js');
+  if (!hasBannerScript) return false;
+  if (!slug) return true;
+  const needle = String(slug).toLowerCase();
+  return text.includes('data-company="' + needle + '"')
+    || text.includes("data-company='" + needle + "'")
+    || text.includes('data-company=' + needle)
+    || text.includes(needle);
+}
+
+async function checkWebsiteBanner(url, slug) {
+  if (!/^https?:\/\//i.test(url || '')) return { ok: false, fetched: false };
+  const listedHost = listedWebsiteHost(url);
+  if (!listedHost) return { ok: false, fetched: false };
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      headers: { 'User-Agent': 'SounderBannerCheck/1.0' }
+    });
+    const finalHost = listedWebsiteHost(res.url || url);
+    if (finalHost && finalHost !== listedHost) {
+      return { ok: false, fetched: false, otherSite: true };
+    }
+    if (!res.ok) return { ok: false, fetched: true };
+    const html = await res.text();
+    return { ok: htmlPageLooksLikeBanner(html, slug), fetched: true };
+  } catch {
+    return { ok: false, fetched: false };
+  }
+}
+
+async function runBannerChecks(env) {
+  const indexRaw = await env.SOUNDER_KV.get('index:usernames');
+  const index = indexRaw ? JSON.parse(indexRaw) : [];
+  const now = Date.now();
+  for (const key of index) {
+    const user = await readUser(env, key);
+    if (!user || user.founder || user.needsUsername) continue;
+    if (PAID_TIERS.has(user.tier)) {
+      user.listingStatus = 'active';
+      await writeUser(env, user);
+      continue;
+    }
+    let websiteOk = false;
+    let fetchUncertain = false;
+    let checkedListedSite = false;
+    for (const site of listedWebsitesForAccount(user)) {
+      const result = await checkWebsiteBanner(site.url, site.slug);
+      if (result.otherSite) continue;
+      checkedListedSite = true;
+      if (result.ok) websiteOk = true;
+      if (!result.fetched) fetchUncertain = true;
+    }
+    const mobileSeen = Number(user.mobileBannerSeenAt || 0);
+    const mobileOk = mobileSeen > 0 && now - mobileSeen < 1000 * 60 * 60 * 36;
+    user.mobileBannerOk = mobileOk;
+    if (!checkedListedSite && !mobileOk) {
+      await writeUser(env, user);
+      continue;
+    }
+    user.websiteBannerOk = websiteOk;
+    if (websiteOk || mobileOk) {
+      user.listingStatus = 'active';
+      user.bannerMisses = 0;
+    } else if (fetchUncertain && !mobileOk) {
+      user.bannerMisses = Number(user.bannerMisses || 0) + 1;
+      if (user.bannerMisses >= 2) user.listingStatus = 'inactive';
+    } else {
+      user.listingStatus = 'inactive';
+      user.bannerMisses = Number(user.bannerMisses || 0) + 1;
+    }
+    await writeUser(env, user);
+  }
+}
+
 function tierAllowsProducts(user) {
   return !!(user && (user.founder || user.tier === 'dominant_hog' || user.tier === 'matriarch'));
 }
@@ -880,7 +977,8 @@ async function handleFetchInner(request, env) {
   return json({ error: 'Not found' }, 404, cors);
 }
 
-async function handleScheduled() {
+async function handleScheduled(event, env) {
+  await runBannerChecks(env);
   return { ok: true };
 }
 

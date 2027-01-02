@@ -127,8 +127,13 @@ function runStaticChecks() {
   assert.ok(paypalSrc.includes('https://api-m.sandbox.paypal.com'));
   assert.ok(paddleSrc.includes('https://sandbox-api.paddle.com'));
   assert.ok(accountsSrc.includes("listingStatus: 'inactive'"));
-  assert.ok(!accountsSrc.includes('checkWebsiteBanner'));
-  assert.ok(!accountsSrc.includes('runBannerChecks'));
+  assert.ok(accountsSrc.includes('listedWebsitesForAccount'));
+  assert.ok(accountsSrc.includes('runBannerChecks'));
+  assert.ok(!accountsSrc.includes('await seedTestingAccounts(env)'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'accounts-worker/wrangler.toml'), 'utf8').includes('0 6 * * *'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'paypal-worker/wrangler.toml'), 'utf8').includes('15 6 * * *'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'razorpay-worker/wrangler.toml'), 'utf8').includes('20 6 * * *'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'paddle-worker/wrangler.toml'), 'utf8').includes('25 6 * * *'));
   assert.ok(accountsSrc.includes('heartbeatToken'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8').includes('Choose PayPal, Paddle, or Razorpay'));
   assert.ok(dashSrc.includes('Choose PayPal, Paddle, or Razorpay before checkout starts.'));
