@@ -162,8 +162,13 @@ function runStaticChecks() {
   assert.ok(accountsSrc.includes('subscriptionId: user.payment.subscriptionId || \'\''));
   assert.ok(accountsSrc.includes('Add your first business name, website link, and short headline.'));
   assert.ok(accountsSrc.includes('This account already has a username.'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'choose-username.html'), 'utf8').includes('choose-co-name'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'choose-username.html'), 'utf8').includes('choose-co-tagline'));
+  const chooseUsernameHtml = fs.readFileSync(path.join(ROOT, 'choose-username.html'), 'utf8');
+  const registerHtml = fs.readFileSync(path.join(ROOT, 'register.html'), 'utf8');
+  assert.ok(chooseUsernameHtml.includes('choose-co-name'));
+  assert.ok(chooseUsernameHtml.includes('choose-co-tagline'));
+  const registerCats = [...registerHtml.matchAll(/<option value="([^"]+)">/g)].map(match => match[1]);
+  const chooseCats = [...chooseUsernameHtml.matchAll(/<option value="([^"]+)">/g)].map(match => match[1]);
+  assert.deepEqual(chooseCats, registerCats);
   assert.ok(!/microsoft/i.test(accountsSrc), 'Accounts Worker still contains Microsoft OAuth');
   assert.ok(!/no payment needed/i.test(fs.readFileSync(path.join(ROOT, 'pricing.html'), 'utf8')));
   assert.ok(razorSrc.includes('x-razorpay-event-id'));
