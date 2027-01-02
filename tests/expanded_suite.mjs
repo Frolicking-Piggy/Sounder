@@ -174,6 +174,8 @@ async function run() {
   record('pricing copy requires payment confirmation', !/no payment needed/i.test(pricing));
   record('pricing upgrade links require sign-in', pricing.includes('login.html?next=dashboard.html'));
   record('choose username page has username field', read('choose-username.html').includes('username'));
+  record('register website fields are optional', !read('register.html').includes('id="reg-co-name" required') && read('register.html').includes('(Optional)'));
+  record('choose username website fields are optional', !read('choose-username.html').includes('id="choose-co-name" required') && read('choose-username.html').includes('(Optional)'));
 
   const widget = read('js/widget.js');
   const mobile = read('js/mobile-banner.js');
@@ -308,6 +310,9 @@ async function run() {
       });
     }
     if (url.includes('/data/users/')) return mockJson({ users: [] }, 404);
+    if (url === 'https://accounts.local/me') {
+      return mockJson({ user: { username: 'paid blank', tier: 'dominant_hog', founder: false, companies: [] } });
+    }
     return null;
   }, async () => {
     const health = await call(analyticsWorker, analyticsEnv, 'https://local/health');
@@ -355,6 +360,8 @@ async function run() {
     record('local analytics accepts only the valid paid event in a mixed batch', mixed.json?.accepted === 1);
     const stats = await call(analyticsWorker, analyticsEnv, 'https://local/stats');
     record('local analytics stats require sign-in', stats.status === 401);
+    const blankStats = await call(analyticsWorker, analyticsEnv, 'https://local/stats', { headers: { Authorization: 'Bearer paid-blank' } });
+    record('local analytics returns an empty report when a paid account has no website', blankStats.status === 200 && Array.isArray(blankStats.json?.daily) && Object.keys(blankStats.json?.byCompany || {}).length === 0, 'HTTP ' + blankStats.status);
     const missing = await call(analyticsWorker, analyticsEnv, 'https://local/nope');
     record('local analytics unknown path is 404', missing.status === 404);
   });
@@ -364,6 +371,79 @@ async function run() {
   record('local accounts health', healthAccounts.status === 200 && healthAccounts.json?.service === 'sounder-accounts');
   const listingsEmpty = await call(accountsWorker, accountsEnv, 'https://local/listings');
   record('local listings start empty', listingsEmpty.status === 200 && Array.isArray(listingsEmpty.json?.listings) && listingsEmpty.json.listings.length === 0);
+
+  const blankEnv = localAccountsEnv();
+  const blankSignup = await call(accountsWorker, blankEnv, 'https://local/register', jsonReq({
+    name: 'Blank Signup',
+    username: 'blank signup',
+    email: 'blank.signup@sounder.test',
+    password: 'BlankPass1'
+  }));
+  record('local sign-up accepts account details without a website', blankSignup.status === 200 && Array.isArray(blankSignup.json?.user?.companies) && blankSignup.json.user.companies.length === 0, 'HTTP ' + blankSignup.status);
+  const blankAuth = { Authorization: 'Bearer ' + (blankSignup.json?.token || '') };
+  const blankLogin = await call(accountsWorker, blankEnv, 'https://local/login', jsonReq({ username: 'blank signup', password: 'BlankPass1' }));
+  record('local account without a website can sign in', blankLogin.status === 200 && !!blankLogin.json?.token, 'HTTP ' + blankLogin.status);
+  const blankMe = await call(accountsWorker, blankEnv, 'https://local/me', { headers: blankAuth });
+  record('local account without a website stays readable', blankMe.status === 200 && (blankMe.json?.user?.companies || []).length === 0);
+  const partialSignup = await call(accountsWorker, blankEnv, 'https://local/register', jsonReq({
+    name: 'Partial Signup',
+    username: 'partial signup',
+    email: 'partial.signup@sounder.test',
+    password: 'PartialPass1',
+    firstCompany: { name: 'Only Name' }
+  }));
+  record('local sign-up rejects a partial first business', partialSignup.status === 400, 'HTTP ' + partialSignup.status);
+  const blankListings = await call(accountsWorker, blankEnv, 'https://local/listings');
+  record('inactive account without a website stays off public listings', !(blankListings.json?.listings || []).some(item => item.handle === 'blank signup'));
+  await accountsWorker.scheduled({}, blankEnv);
+  const blankAfterCheck = await call(accountsWorker, blankEnv, 'https://local/me', { headers: blankAuth });
+  record('daily banner check leaves an account without a website signed in', blankAfterCheck.status === 200 && blankAfterCheck.json?.user?.listingStatus === 'inactive');
+  const laterCompany = await call(accountsWorker, blankEnv, 'https://local/account', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...blankAuth },
+    body: JSON.stringify({
+      name: 'Blank Signup',
+      companies: [{ name: 'Later Shop', url: 'https://example.com/later', slug: 'later-shop', category: 'Business & Productivity', tagline: 'Added after signup.' }]
+    })
+  });
+  record('account without a website can add a business later', laterCompany.status === 200 && laterCompany.json?.user?.companies?.[0]?.name === 'Later Shop', 'HTTP ' + laterCompany.status);
+
+  const oauthEnv = localAccountsEnv();
+  const { encryptJson } = await import(PASTE + '/sounder-accounts.js');
+  const pendingUser = {
+    username: 'pending oauth',
+    name: 'Pending OAuth',
+    email: 'pending.oauth@sounder.test',
+    passwordHash: '',
+    salt: '',
+    iterations: 100000,
+    oauth: { google: 'pending-google' },
+    tier: 'subordinate_hog',
+    founder: false,
+    testing: false,
+    needsUsername: true,
+    listingStatus: 'inactive',
+    websiteBannerOk: false,
+    mobileBannerOk: false,
+    companies: [],
+    payment: null,
+    createdAt: new Date().toISOString()
+  };
+  await oauthEnv.SOUNDER_KV.put('user:pending oauth', await encryptJson(oauthEnv, pendingUser));
+  await oauthEnv.SOUNDER_KV.put('index:usernames', JSON.stringify(['pending oauth']));
+  const pendingBody = Buffer.from(JSON.stringify({ u: 'pending oauth', exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64');
+  const pendingKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(oauthEnv.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const pendingSig = Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', pendingKey, new TextEncoder().encode(pendingBody)))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const pendingAuth = { Authorization: 'Bearer ' + pendingBody + '.' + pendingSig };
+  const oauthPartial = await call(accountsWorker, oauthEnv, 'https://local/username', jsonReq({
+    username: 'oauth partial',
+    firstCompany: { name: 'Only Name', url: 'https://example.com/partial' }
+  }, pendingAuth));
+  record('OAuth username rejects a partial first business', oauthPartial.status === 400, 'HTTP ' + oauthPartial.status);
+  const oauthBlank = await call(accountsWorker, oauthEnv, 'https://local/username', jsonReq({ username: 'oauth blank' }, pendingAuth));
+  record('OAuth username accepts a username without a website', oauthBlank.status === 200 && oauthBlank.json?.user?.needsUsername === false && (oauthBlank.json?.user?.companies || []).length === 0, 'HTTP ' + oauthBlank.status);
+  const oauthLogin = await call(accountsWorker, oauthEnv, 'https://local/me', { headers: { Authorization: 'Bearer ' + (oauthBlank.json?.token || '') } });
+  record('OAuth account without a website can open the signed-in session', oauthLogin.status === 200 && oauthLogin.json?.user?.username === 'oauth blank');
 
   const invalidRegisters = [
     ['short username', { username: 'x', email: 'ok@sounder.test', password: 'longenough' }],

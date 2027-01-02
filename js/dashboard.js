@@ -123,13 +123,17 @@
     const wrap = document.getElementById('company-pills');
     if (!Array.isArray(currentUser.companies) || !currentUser.companies.length) {
       if (grid) {
-        grid.innerHTML = `<div class="comic-card" style="grid-column:1/-1;text-align:center;"><h3>No websites added yet</h3><p class="form-help">Click <strong>+ Add Another Website</strong> above to add your first business and its unique products.</p></div>`;
+        grid.innerHTML = `<div class="comic-card" style="grid-column:1/-1;text-align:center;"><h3>No websites added yet</h3><p class="form-help">Click <strong>+ Add Website / Business</strong> to add your first business. You can sign in and use the account before a website is added.</p></div>`;
       }
       if (wrap) wrap.innerHTML = '';
+      const inlineAdd = document.getElementById('btn-add-company-inline');
+      if (inlineAdd) inlineAdd.textContent = '+ Add Website / Business';
       return;
     }
     const active = getSelectedCompany();
     selectedCompanyId = active ? active.id : null;
+    const inlineAdd = document.getElementById('btn-add-company-inline');
+    if (inlineAdd) inlineAdd.textContent = '+ Add Another Website';
 
     if (grid) {
       grid.innerHTML = currentUser.companies.map(co => {
@@ -196,7 +200,12 @@
     const wrap = document.getElementById('dash-category-chips');
     const summaryEl = document.getElementById('dash-category-match-summary');
     const co = getSelectedCompany();
-    if (!wrap || !co) return;
+    if (!wrap) return;
+    if (!co) {
+      wrap.innerHTML = '';
+      if (summaryEl) summaryEl.textContent = 'Add a website to choose partner categories.';
+      return;
+    }
 
     const categories = Array.isArray(configData?.categories) ? configData.categories : [];
     const selected = Array.isArray(co.bannerConfig?.selectedCategories) ? co.bannerConfig.selectedCategories : [];
@@ -481,7 +490,14 @@
     const mount = document.getElementById('dash-live-preview');
     const ownMount = document.getElementById('dash-own-card-preview');
     const codeEl = document.getElementById('dash-embed-code');
-    if (!co) return;
+    if (!co) {
+      if (mount) mount.innerHTML = '<p class="form-help">Add a website to preview the partner banner.</p>';
+      if (ownMount) ownMount.innerHTML = '';
+      if (codeEl) codeEl.textContent = 'Add a website to get the banner code.';
+      const mobileEl = document.getElementById('dash-mobile-embed-code');
+      if (mobileEl) mobileEl.textContent = 'Add a website to get the mobile banner code.';
+      return;
+    }
 
     const cfg = co.bannerConfig || {};
     const selectedCats = Array.isArray(cfg.selectedCategories) ? cfg.selectedCategories : [];
@@ -566,8 +582,13 @@
       el.textContent = 'Your paid or founder account stays active without requiring the Sounder banner.';
       return;
     }
+    const hasWebsite = Array.isArray(currentUser.companies) && currentUser.companies.length > 0;
     const active = (currentUser.listingStatus || 'active') === 'active';
     el.className = active ? 'alert alert-success' : 'alert alert-warn';
+    if (!hasWebsite) {
+      el.textContent = 'Your account has no website yet. Add a website from this dashboard when you are ready. A Subordinate Hog account stays inactive until the Sounder banner is on a listed website or the mobile app.';
+      return;
+    }
     el.textContent = active
       ? 'Your Subordinate Hog account is active. Keep the Sounder banner on your website or mobile app so partner listings continue.'
       : 'Your Subordinate Hog account is inactive because the Sounder banner was not found on a website listed on this account. Add the website script or the mobile banner to become active again.';
@@ -1130,6 +1151,10 @@
     });
 
     document.getElementById('btn-copy-embed')?.addEventListener('click', async () => {
+      if (!getSelectedCompany()) {
+        showToast('Add a website to get the banner code.', 'warn');
+        return;
+      }
       const code = document.getElementById('dash-embed-code')?.textContent || '';
       try {
         await navigator.clipboard.writeText(code);

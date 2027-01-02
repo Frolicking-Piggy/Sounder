@@ -549,6 +549,18 @@
     });
   }
 
+  function optionalSignupCompany(input) {
+    const name = String(input?.name || '').trim();
+    const url = String(input?.url || '').trim();
+    const category = String(input?.category || '').trim();
+    const tagline = String(input?.tagline || '').trim();
+    if (!name && !url && !tagline) return { company: null };
+    if (!name || !/^https?:\/\//i.test(url) || !category || !tagline) {
+      return { error: 'Add the business name, website link, category, and short headline, or leave the business blank.' };
+    }
+    return { company: { name, url, category, tagline, logo: input.logo || 'rocket.svg' } };
+  }
+
   function initRegisterPage() {
     const form = document.getElementById('register-form');
     if (!form || !global.SounderStore) return;
@@ -574,19 +586,28 @@
         msg.textContent = 'Setting up your Sounder pack account...';
         msg.hidden = false;
       }
+      const firstCompany = optionalSignupCompany({
+        name: document.getElementById('reg-co-name')?.value || '',
+        url: document.getElementById('reg-co-url')?.value || '',
+        category: document.getElementById('reg-co-cat')?.value || '',
+        tagline: document.getElementById('reg-co-tagline')?.value || '',
+        logo: 'rocket.svg'
+      });
+      if (firstCompany.error) {
+        if (msg) {
+          msg.className = 'alert alert-error';
+          msg.textContent = firstCompany.error;
+          msg.hidden = false;
+        }
+        return;
+      }
       const payload = {
         name: document.getElementById('reg-name')?.value || '',
         email: document.getElementById('reg-email')?.value || '',
         handle: document.getElementById('reg-handle')?.value || '',
         password: document.getElementById('reg-password')?.value || '',
         tier: 'subordinate_hog',
-        firstCompany: {
-          name: document.getElementById('reg-co-name')?.value || '',
-          url: document.getElementById('reg-co-url')?.value || '',
-          category: document.getElementById('reg-co-cat')?.value || 'Business & Productivity',
-          tagline: document.getElementById('reg-co-tagline')?.value || '',
-          logo: 'rocket.svg'
-        }
+        firstCompany: firstCompany.company
       };
 
       const res = await global.SounderStore.register(payload);
@@ -702,13 +723,15 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await global.SounderStore.chooseUsername(document.getElementById('choose-username')?.value || '', {
+        const firstCompany = optionalSignupCompany({
           name: document.getElementById('choose-co-name')?.value || '',
           url: document.getElementById('choose-co-url')?.value || '',
-          category: document.getElementById('choose-co-cat')?.value || 'Business & Productivity',
+          category: document.getElementById('choose-co-cat')?.value || '',
           tagline: document.getElementById('choose-co-tagline')?.value || '',
           logo: 'rocket.svg'
         });
+        if (firstCompany.error) throw new Error(firstCompany.error);
+        await global.SounderStore.chooseUsername(document.getElementById('choose-username')?.value || '', firstCompany.company);
         global.location.href = './dashboard.html';
       } catch (err) {
         if (msg) {
